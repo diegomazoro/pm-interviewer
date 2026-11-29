@@ -8,46 +8,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=202611291324">
-<link rel="stylesheet" href="redesign.css?v=202611291324">
+<link rel="stylesheet" href="lc.css?v=202611291338">
 </head>
 <body>
-<nav>
-  <a href="index.html" class="brand" aria-label="Loudcase">
-      <svg width="129" height="27" viewBox="0 0 170 36" aria-hidden="true">
-        <defs>
-          <linearGradient id="logoGrad" x1="0" y1="18" x2="170" y2="18" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#d9720f"/>
-            <stop offset="55%" stop-color="#ef9f27"/>
-            <stop offset="100%" stop-color="#ffcf6b"/>
-          </linearGradient>
-          <mask id="logoGradMask" maskUnits="userSpaceOnUse" x="0" y="0" width="36" height="36">
-            <rect width="36" height="36" rx="10" fill="#ffffff"/>
-            <rect x="9" y="12" width="4" height="12" rx="2" fill="#000000"/>
-            <rect x="16" y="6" width="4" height="24" rx="2" fill="#000000"/>
-            <rect x="23" y="10" width="4" height="16" rx="2" fill="#000000"/>
-          </mask>
-        </defs>
-        <rect width="36" height="36" rx="10" fill="url(#logoGrad)" mask="url(#logoGradMask)"/>
-        <text x="47" y="18" dominant-baseline="central" text-anchor="start" font-family="Bricolage Grotesque, sans-serif" font-weight="400" font-size="26" textLength="120" lengthAdjust="spacingAndGlyphs" fill="url(#logoGrad)">Loudcase</text>
-      </svg>
-    </a>
+<nav class="nav">
+  <div class="container nav-inner"><a class="logo" href="index.html"><span class="logo-mark"><i style="height:7px"></i><i style="height:13px"></i><i style="height:9px"></i></span>Loudcase</a></div>
 </nav>
 
-<div class="wrap">
-  <div class="auth-card" style="text-align:center; max-width:440px;">
-    <h1 id="status-title">Confirming your payment...</h1>
-    <p class="auth-subtitle" id="status-body">
-      This usually takes just a few seconds.
-    </p>
-    <a class="btn" href="practice.html" id="continue-btn" style="display:none; width:100%; text-align:center; box-sizing:border-box;">
-      <span class="btn-shine">Start practicing</span>
-    </a>
+<main class="container" style="padding-top:96px; padding-bottom:96px;">
+  <div class="card" style="max-width:460px; margin:0 auto; padding:40px 32px; text-align:center;">
+    <span class="status" style="display:inline-flex; align-items:center; gap:10px; font:500 12px/1 var(--mono); color:var(--text-muted); margin-bottom:18px;"><span class="live-dot"></span>PREMIUM</span>
+    <h1 class="h1" id="status-title" style="font-size:32px;">Confirming your payment...</h1>
+    <p class="muted" id="status-body" style="margin:12px 0 24px;">This usually takes just a few seconds.</p>
+    <a class="btn btn-primary btn-lg" href="practice.html" id="continue-btn" style="display:none;">Start practicing</a>
   </div>
-</div>
+</main>
 
-<script src="config.js?v=202611291324"></script>
-<script src="auth.js?v=202611291324"></script>
+<script src="config.js?v=202611291338"></script>
+<script src="auth.js?v=202611291338"></script>
 <script>
   if (!requireLogin()) {
     throw new Error("redirecting to login");
@@ -74,7 +52,7 @@
       if (data.is_premium) {
         titleEl.textContent = "You're Premium!";
         bodyEl.textContent = "Unlimited interviews, detailed feedback, and your full history are unlocked.";
-        continueBtn.style.display = "inline-block";
+        continueBtn.style.display = "inline-flex";
         return;
       }
     } catch (err) {
@@ -85,39 +63,13 @@
       titleEl.textContent = "Still confirming...";
       bodyEl.textContent = "Your payment went through, but activation is taking longer than expected. "
         + "Refresh this page in a minute, or reach out if it doesn't update.";
-      continueBtn.style.display = "inline-block";
+      continueBtn.style.display = "inline-flex";
       return;
     }
     setTimeout(() => checkStatus(attempt + 1), 2000);
   }
 
   checkStatus(0);
-</script>
-<script>
-  // Cursor-tracking spotlight for .btn (not .btn.secondary), matching
-  // pomelo.la's actual button hover effect (see styles.css for the full
-  // explanation -- their "duplicate text" DOM layer is same-color,
-  // same-position, and functionally invisible; this spotlight is the
-  // effect that's actually visible). Appends a .btn-spotlight overlay and
-  // keeps its --x/--y CSS vars updated on mousemove; safe to call more
-  // than once since already-enhanced elements are skipped.
-  function enhanceButtonSpotlight(btn) {
-    if (btn.dataset.spotlightEnhanced) return;
-    btn.dataset.spotlightEnhanced = "true";
-    const spot = document.createElement("span");
-    spot.className = "btn-spotlight";
-    spot.setAttribute("aria-hidden", "true");
-    btn.appendChild(spot);
-    btn.addEventListener("mousemove", (e) => {
-      const rect = btn.getBoundingClientRect();
-      spot.style.setProperty("--x", `${e.clientX - rect.left}px`);
-      spot.style.setProperty("--y", `${e.clientY - rect.top}px`);
-    });
-  }
-  function enhanceAllButtonSpotlights(root) {
-    (root || document).querySelectorAll(".btn:not(.secondary)").forEach(enhanceButtonSpotlight);
-  }
-  enhanceAllButtonSpotlights();
 </script>
 </body>
 </html>

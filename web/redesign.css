@@ -271,3 +271,8 @@ pre.scorecard { font-family: var(--mono) !important; font-size: 13px; background
     background: var(--surface-2) !important; border: 1px solid var(--border) !important; color: var(--text) !important;
   }
 }
+
+/* New logo markup (mark + wordmark) on pages that still use styles.css (admin). */
+.logo { display: flex; align-items: center; gap: 9px; font: 600 16px/1 var(--sans); letter-spacing: -0.02em; color: var(--accent); text-decoration: none; }
+.logo-mark { width: 24px; height: 24px; border-radius: 7px; background: var(--accent); display: flex; align-items: center; justify-content: center; gap: 2.5px; }
+.logo-mark i { width: 3px; border-radius: 2px; background: var(--accent-text); }
