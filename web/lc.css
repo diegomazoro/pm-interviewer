@@ -1,0 +1,193 @@
+/* Loudcase design system -- standalone stylesheet for the
+   redesigned pages. Direction: precise dark product UI (Raycast-like),
+   one sans family (Geist) + Geist Mono for data, one flat accent. */
+
+:root {
+  --bg: #0A0A0B;
+  --surface: #121214;
+  --surface-2: #1A1A1D;
+  --border: #26262A;
+  --border-strong: #34343A;
+  --text: #F4F4F5;
+  --text-muted: #9A9AA3;
+  --text-faint: #5F5F67;
+  --accent: #F29A2E;
+  --accent-hover: #F5A947;
+  --accent-ink: #1A0E00;
+  --success: #3DD68C;
+  --error: #F2555A;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --sans: "Geist", ui-sans-serif, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+/* ---- Type ---- */
+.display { font: 600 65px/1.0 var(--sans); letter-spacing: -0.045em; margin: 0; }
+.h1 { font: 600 44px/1.08 var(--sans); letter-spacing: -0.035em; margin: 0; }
+.h2 { font: 600 36px/1.1 var(--sans); letter-spacing: -0.03em; margin: 0; }
+.h3 { font: 500 17px/1.35 var(--sans); letter-spacing: -0.01em; margin: 0; }
+.lede { font-size: 18px; line-height: 1.55; color: var(--text-muted); margin: 0; }
+.muted { color: var(--text-muted); }
+.eyebrow { font: 500 12px/1 var(--mono); color: var(--text-muted); margin: 0 0 16px; }
+.dim-text { color: var(--text-faint); }
+
+/* ---- Buttons ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--r-sm); border: 1px solid transparent; font: 500 14px/1 var(--sans); cursor: pointer; transition: background-color .15s ease, border-color .15s ease, color .15s ease; white-space: nowrap; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { border-color: var(--border-strong); }
+.btn-ghost { background: transparent; color: var(--text-muted); padding: 0 4px; }
+.btn-ghost:hover { color: var(--text); }
+.btn-lg { height: 46px; padding: 0 20px; font-size: 15px; }
+.btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }
+.btn-block { width: 100%; }
+.kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--surface-2); font: 500 11px/1 var(--mono); color: var(--text-muted); }
+
+/* ---- Nav ---- */
+.nav { position: sticky; top: 0; z-index: 20; background: rgba(10, 10, 11, 0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.nav-inner { display: flex; align-items: center; gap: 28px; height: 60px; }
+.logo { display: flex; align-items: center; gap: 9px; font: 600 16px/1 var(--sans); letter-spacing: -0.02em; color: var(--accent); }
+.logo-mark { width: 24px; height: 24px; border-radius: 7px; background: var(--accent); display: flex; align-items: center; justify-content: center; gap: 2.5px; }
+.logo-mark i { width: 3px; border-radius: 2px; background: var(--accent-ink); }
+.nav-links { display: flex; gap: 22px; font-size: 14px; color: var(--text-muted); }
+.nav-links a:hover, .nav-links a.active { color: var(--text); }
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-muted); }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--surface-2); font: 500 12px/1 var(--sans); color: var(--text-muted); }
+.tag-accent { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: transparent; }
+
+/* ---- Surfaces ---- */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--edge); }
+.window { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--edge), 0 24px 60px rgba(0, 0, 0, 0.45); overflow: hidden; }
+.window-bar { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-bottom: 1px solid var(--border); font: 500 12px/1 var(--mono); color: var(--text-muted); }
+.logo-tile { width: 40px; height: 40px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--border); display: grid; place-items: center; flex-shrink: 0; }
+.logo-tile img { width: 20px; height: 20px; }
+
+/* "Live" indicator: a tiny orange voice wave (three bars), same footprint
+   as the old 8px dot. The element is the middle bar; ::before / ::after
+   are the side bars, each animating height with a different delay. */
+.live-dot { position: relative; display: inline-block; flex-shrink: 0; width: 2px; height: 10px; margin: 0 4px; border-radius: 1px; background: var(--accent); animation: live-wave 0.9s ease-in-out infinite; }
+.live-dot::before, .live-dot::after { content: ""; position: absolute; top: 50%; width: 2px; height: 6px; border-radius: 1px; background: var(--accent); transform: translateY(-50%); animation: live-wave 0.9s ease-in-out infinite; }
+.live-dot::before { left: -4px; animation-delay: -0.3s; }
+.live-dot::after { left: 4px; animation-delay: -0.6s; }
+@keyframes live-wave { 0%, 100% { height: 4px; } 50% { height: 11px; } }
+
+.wave { display: flex; align-items: center; justify-content: center; gap: 4px; height: 64px; }
+.wave i { width: 3px; border-radius: 2px; background: var(--text); height: 8px; animation: wave 1.2s ease-in-out infinite; }
+.wave i:nth-child(2n) { animation-delay: -.3s; } .wave i:nth-child(3n) { animation-delay: -.6s; } .wave i:nth-child(5n) { animation-delay: -.9s; } .wave i:nth-child(7n) { animation-delay: -.45s; }
+@keyframes wave { 0%, 100% { height: 8px; opacity: .45; } 50% { height: 48px; opacity: 1; } }
+
+/* Placeholder for footage that still has to be shot or licensed */
+.footage { position: relative; background:
+  repeating-linear-gradient(115deg, transparent 0 22px, rgba(255,255,255,.018) 22px 23px),
+  linear-gradient(160deg, #26221e, #16181c); }
+.footage-label { position: absolute; display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 var(--mono); color: rgba(255,255,255,.75); background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.12); padding: 7px 9px; border-radius: var(--r-sm); }
+
+/* ---- Forms ---- */
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.field label { font-size: 13px; color: var(--text-muted); }
+.input { height: 42px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 0 12px; font: 400 14px var(--sans); width: 100%; }
+.input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.divider { display: flex; align-items: center; gap: 12px; color: var(--text-faint); font-size: 12px; margin: 18px 0; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+/* ---- Footer ---- */
+.footer { border-top: 1px solid var(--border); padding: 40px 0 56px; color: var(--text-faint); font-size: 13px; }
+.footer-inner { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wave i, .live-dot, .live-dot::before, .live-dot::after { animation: none; }
+  .wave i { height: 24px; }
+  .live-dot { height: 10px; } .live-dot::before { height: 6px; } .live-dot::after { height: 8px; }
+}
+@media (max-width: 720px) {
+  .display { font-size: 41px; }
+  .h1 { font-size: 34px; }
+  .h2 { font-size: 28px; }
+  .nav-links { display: none; }
+}
+
+/* ---- App nav: desktop bar + mobile burger menu (same look on every app page) ----
+   Markup: .nav-app > .nav-inner > logo, #nav-burger, #nav-menu(.nav-links + .nav-right).
+   On desktop the menu wrapper disappears (display: contents) so links and
+   account sit in the bar as usual. Toggled by wireAccountNav() in auth.js
+   (adds .open to #nav-menu and .nav-menu-open to <body>). */
+.nav-app .nav-menu { display: contents; }
+.nav-app .nav-account { display: inline-flex; align-items: center; gap: 10px; }
+.nav-app #nav-email { display: inline-flex; align-items: center; gap: 10px; }
+.nav-app .nav-btn { height: 32px; padding: 0 12px; font-size: 13px; }
+.burger { display: none; }
+
+@media (max-width: 760px) {
+  .burger { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; width: 40px; height: 40px; margin-left: auto; padding: 0; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); cursor: pointer; }
+  .burger span { display: block; width: 16px; height: 1.5px; background: var(--text); transition: transform .2s ease; }
+  .burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(3.25px) rotate(45deg); }
+  .burger[aria-expanded="true"] span:nth-child(2) { transform: translateY(-3.25px) rotate(-45deg); }
+
+  .nav-app .nav-menu { display: none; position: absolute; top: 100%; left: 0; right: 0; height: calc(100dvh - 61px); overflow-y: auto; flex-direction: column; background: var(--bg); padding: 8px 24px 32px; }
+  .nav-app .nav-menu.open { display: flex; }
+  body.nav-menu-open { overflow: hidden; }
+
+  .nav-app .nav-links { display: flex; flex-direction: column; gap: 0; width: 100%; }
+  .nav-app .nav-links a { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--border); font: 600 22px/1.2 var(--sans); letter-spacing: -0.02em; color: var(--text-muted); }
+  .nav-app .nav-links a::after { content: "\2192"; font: 400 18px var(--sans); color: var(--text-faint); }
+  .nav-app .nav-links a.active { color: var(--text); }
+  .nav-app .nav-links a.active::after { color: var(--accent); }
+
+  .nav-app .nav-right { margin: auto 0 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+  .nav-app .nav-account { grid-column: 1 / -1; padding-bottom: 14px; margin-bottom: 4px; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text); }
+  .nav-app #nav-email { width: 100%; justify-content: space-between; }
+  .nav-app .nav-btn { width: 100%; height: 42px; font-size: 14px; }
+}
+
+/* ---- Components used by the app pages ---- */
+
+/* Premium pill appended inside #nav-email by auth.js (wirePremiumBadge). */
+.premium-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: var(--r-sm); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); color: var(--accent); font: 500 12px/1 var(--sans); white-space: nowrap; }
+.premium-badge[hidden] { display: none; }
+
+.hint { font-size: 13px; color: var(--text-muted); margin: 8px 0 0; }
+.error-text { color: var(--error); font-size: 13px; margin: 8px 0 0; }
+
+/* Modals (scorecard, feedback, history detail) */
+.modal-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.modal-card { position: relative; width: 100%; max-width: 580px; max-height: 85vh; overflow-y: auto; padding: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--edge), 0 24px 60px rgba(0, 0, 0, 0.5); }
+.modal-card h2 { font: 600 22px/1.2 var(--sans); letter-spacing: -0.02em; margin: 0 40px 12px 0; }
+.modal-card p { color: var(--text-muted); margin: 0; }
+.modal-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-2); color: var(--text-muted); font-size: 18px; line-height: 1; cursor: pointer; }
+.modal-close:hover { color: var(--text); border-color: var(--border-strong); }
+
+/* Raw scorecard text (session) and rendered markdown scorecard (history) */
+pre.scorecard { white-space: pre-wrap; margin: 16px 0 0; padding: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); font: 400 13px/1.6 var(--mono); color: var(--text); }
+.rendered-feedback { font-size: 14px; line-height: 1.6; }
+.rendered-feedback h1, .rendered-feedback h2, .rendered-feedback h3 { font: 600 17px/1.3 var(--sans); letter-spacing: -0.01em; margin: 20px 0 8px; }
+.rendered-feedback > :first-child { margin-top: 0; }
+.rendered-feedback p { color: var(--text); margin: 10px 0; }
+.rendered-feedback ol, .rendered-feedback ul { margin: 10px 0; padding-left: 22px; }
+.rendered-feedback li { margin: 8px 0; }
+.rendered-feedback li::marker { color: var(--text-muted); }
+.rendered-feedback hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+/* Feedback form (the "Feedback?" modal) */
+.feedback-form textarea { display: block; width: 100%; min-height: 140px; margin-top: 16px; padding: 14px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--bg); color: var(--text); font: 400 14px/1.5 var(--sans); resize: vertical; }
+.feedback-form textarea::placeholder { color: var(--text-faint); }
+.feedback-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; }
+.feedback-form-foot .hint { margin: 0; }
+
+/* ElevenLabs widget container. The widget renders its panel with
+   position: fixed inside a Shadow DOM; a transform on this ancestor makes it
+   the containing block, so the panel stays inside the call card instead of
+   floating over the page. overflow: visible so the widget's consent dialog
+   (taller than the box) isn't clipped. */
+.widget-anchor { position: relative; transform: translateZ(0); width: 100%; min-height: 150px; overflow: visible; z-index: 10; }

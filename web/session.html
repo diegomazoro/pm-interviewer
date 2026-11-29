@@ -7,98 +7,99 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=202611142235">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lc.css?v=202611291324">
+<style>
+.page { padding-top: 32px; padding-bottom: 80px; }
+.back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+.back:hover { color: var(--text); }
+.case-head { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+.case-head h1 { font-size: 30px; }
+.case-head .muted { margin: 4px 0 0; font-size: 14px; }
+#case-icon { font: 600 18px var(--sans); }
+.layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; align-items: start; }
+.call { overflow: visible; }
+.call-stage { padding: 32px 28px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; border-bottom: 1px solid var(--border); }
+.status { display: inline-flex; align-items: center; gap: 10px; font: 500 12px/1 var(--mono); color: var(--text-muted); }
+.prompt { font: 600 20px/1.35 var(--sans); letter-spacing: -0.02em; max-width: 540px; margin: 0; }
+.tips { display: grid; grid-template-columns: repeat(3, 1fr); }
+.tip { padding: 18px 20px; border-right: 1px solid var(--border); font-size: 13px; color: var(--text-muted); }
+.tip:last-child { border-right: none; }
+.tip b { display: block; color: var(--text); font-weight: 500; margin-bottom: 3px; }
+.notes { display: flex; flex-direction: column; }
+.notes-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 500; }
+.notes textarea { min-height: 360px; resize: vertical; border: 0; background: transparent; color: var(--text); padding: 18px; font: 400 14px/1.6 var(--mono); }
+.notes textarea:focus { box-shadow: none; }
+.notes textarea::placeholder { color: var(--text-faint); }
+.notes-foot { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; color: var(--text-muted); }
+.not-configured { padding: 32px; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .tips { grid-template-columns: 1fr; } .tip { border-right: none; border-bottom: 1px solid var(--border); } .tip:last-child { border-bottom: none; } }
+@media (max-width: 600px) {
+  .case-head { align-items: flex-start; gap: 14px; }
+  .case-head h1 { font-size: 24px; line-height: 1.2; }
+  .prompt { font-size: 17px; line-height: 1.4; }
+  .call-stage { padding: 28px 20px 20px; }
+}
+</style>
 </head>
 <body>
-<nav>
-  <a href="index.html" class="brand" aria-label="Loudcase">
-      <svg width="129" height="27" viewBox="0 0 170 36" aria-hidden="true">
-        <defs>
-          <linearGradient id="logoGrad" x1="0" y1="18" x2="170" y2="18" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#d9720f"/>
-            <stop offset="55%" stop-color="#ef9f27"/>
-            <stop offset="100%" stop-color="#ffcf6b"/>
-          </linearGradient>
-          <mask id="logoGradMask" maskUnits="userSpaceOnUse" x="0" y="0" width="36" height="36">
-            <rect width="36" height="36" rx="10" fill="#ffffff"/>
-            <rect x="9" y="12" width="4" height="12" rx="2" fill="#000000"/>
-            <rect x="16" y="6" width="4" height="24" rx="2" fill="#000000"/>
-            <rect x="23" y="10" width="4" height="16" rx="2" fill="#000000"/>
-          </mask>
-        </defs>
-        <rect width="36" height="36" rx="10" fill="url(#logoGrad)" mask="url(#logoGradMask)"/>
-        <text x="47" y="18" dominant-baseline="central" text-anchor="start" font-family="Bricolage Grotesque, sans-serif" font-weight="400" font-size="26" textLength="120" lengthAdjust="spacingAndGlyphs" fill="url(#logoGrad)">Loudcase</text>
-      </svg>
-    </a>
-  <button type="button" class="nav-burger" id="nav-burger" aria-label="Menu" aria-expanded="false" aria-controls="nav-menu">
-    <span></span><span></span><span></span>
-  </button>
-  <div class="nav-menu" id="nav-menu">
-    <div class="nav-actions">
-      <button type="button" id="feedback-fab" style="background:none; border:1px solid var(--accent); color: var(--accent); font-size:14px; font-family:inherit; cursor:pointer; padding:6px 14px; border-radius:999px;">Feedback?</button>
-      <span id="nav-email" style="color: var(--text-muted); font-size: 14px;"></span>
-      <a href="#" id="logout-link" class="btn secondary" style="padding:8px 16px;font-size:14px;">Log out</a>
+<nav class="nav nav-app">
+  <div class="container nav-inner">
+    <a class="logo" href="index.html"><span class="logo-mark"><i style="height:7px"></i><i style="height:13px"></i><i style="height:9px"></i></span>Loudcase</a>
+    <button type="button" class="burger" id="nav-burger" aria-label="Menu" aria-expanded="false" aria-controls="nav-menu"><span></span><span></span></button>
+    <div class="nav-menu" id="nav-menu">
+      <div class="nav-links"><a class="active" href="practice.html">Live cases</a><a href="history.html">My interviews</a></div>
+      <div class="nav-right">
+        <span class="nav-account"><span id="nav-email"></span></span>
+        <button type="button" id="feedback-fab" class="btn btn-secondary nav-btn">Feedback?</button>
+        <a href="#" id="logout-link" class="btn btn-secondary nav-btn">Log out</a>
+      </div>
     </div>
   </div>
 </nav>
 
-<div class="wrap">
-  <div id="not-configured" class="widget-box" style="display:none; flex-direction:column; gap:12px;">
-    <strong>Setup incomplete</strong>
-    <p style="color: var(--text-muted); text-align:center;">
-      <code>web/config.js</code> still has placeholder values for the backend
-      URL or ElevenLabs agent ID. Finish
-      <code>agent/VOICE_SETUP.md</code> first, then fill those in.
-    </p>
+<main class="container page">
+  <div id="not-configured" class="card not-configured" style="display:none;">
+    <h3 class="h3">This case couldn't be loaded</h3>
+    <p class="hint">Go back to <a href="practice.html" style="color:var(--text)">all companies</a> and pick a case. If it keeps happening, the site's voice configuration may be incomplete.</p>
   </div>
 
   <div id="session-content" style="display:none;">
-    <div class="session-header">
-      <a href="practice.html" class="back-link" id="back-link">
-        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M12.5 4.5L6 10l6.5 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span id="back-link-label">Back to cases</span>
-      </a>
-      <h1 id="case-title"></h1>
-      <p id="case-subtitle"></p>
+    <a class="back" id="back-link" href="practice.html">← <span id="back-link-label">All companies</span></a>
+    <div class="case-head">
+      <span class="logo-tile" id="case-icon"></span>
+      <div><h1 class="h1" id="case-title"></h1><p class="muted" id="case-subtitle"></p></div>
     </div>
 
-    <!-- The widget's internal conversation panel is rendered as
-         position:fixed relative to the *viewport*, inside a Shadow DOM --
-         setting position:static/fixed on the host tag itself doesn't reach
-         that internal panel, which is why earlier attempts still showed it
-         pinned near the header. The fix that actually works: wrapping it in
-         an ancestor with a CSS `transform` -- a transformed ancestor becomes
-         the "containing block" for any position:fixed descendant, even
-         across a Shadow DOM boundary (this is normal CSS containing-block
-         behavior, not something Shadow DOM blocks). That pins the widget's
-         panel to THIS box instead of the viewport. -->
-    <div class="widget-anchor">
-      <elevenlabs-convai id="convai-widget"></elevenlabs-convai>
-    </div>
+    <div class="layout">
+      <div class="card call">
+        <div class="call-stage">
+          <span class="status"><span class="live-dot"></span>LIVE VOICE INTERVIEW</span>
+          <p class="prompt">The interviewer will read the case out loud and then it's your turn. Take notes, ask for data, and land on a recommendation.</p>
+          <!-- ElevenLabs widget: its own "Start interview" button and call
+               panel render inside this box (see .widget-anchor in lc.css). -->
+          <div class="widget-anchor">
+            <elevenlabs-convai id="convai-widget"></elevenlabs-convai>
+          </div>
+        </div>
+        <div class="tips">
+          <div class="tip"><b>Ask for data</b>The interviewer only shares numbers you ask for.</div>
+          <div class="tip"><b>No hints</b>Just like a real interview. Your call, your structure.</div>
+          <div class="tip"><b>Hang up to score</b>Your scorecard appears within about 30 seconds.</div>
+        </div>
+      </div>
 
-    <div class="notes-box">
-      <h3 class="notes-title">Take your notes</h3>
-      <textarea id="notes-field" placeholder="Write relevant data shared by the interviewer"></textarea>
-    </div>
-
-    <!-- Scoring runs automatically once ElevenLabs' own post-call webhook
-         confirms the call has ended (see /webhooks/elevenlabs and
-         /session-status in agent/server.py, and pollSessionStatus below) --
-         that webhook is the only mechanism ElevenLabs guarantees for "call
-         ended," and it can take up to ~30 seconds to arrive after the
-         candidate actually hangs up, since it fires only after ElevenLabs'
-         own call analysis finishes. The note below sets that expectation up
-         front so a silent gap doesn't read as broken; the manual button
-         stays as a fallback that always works regardless of that delay. -->
-    <div class="results-actions">
-      <p class="hint" style="margin-bottom:10px;">Your scorecard pops up automatically, usually within 30 seconds of ending the interview. Didn't want to wait, or nothing showed up?</p>
-      <button type="button" class="btn secondary" id="evaluate-btn">Get my scorecard</button>
+      <div class="card notes">
+        <div class="notes-head">Notes<span class="mono dim-text" style="font-size:12px">Only you see these</span></div>
+        <textarea id="notes-field" placeholder="Write relevant data shared by the interviewer"></textarea>
+        <!-- Scoring runs automatically once ElevenLabs' post-call webhook
+             marks the call ended (pollSessionStatus below); this button is
+             the manual fallback that always works. -->
+        <div class="notes-foot"><span>Scorecard not showing up?</span><button type="button" class="btn btn-secondary btn-sm" id="evaluate-btn">Get my scorecard</button></div>
+      </div>
     </div>
   </div>
-</div>
+</main>
 
 <div class="modal-overlay" id="scorecard-modal" style="display:none;">
   <div class="modal-card">
@@ -107,9 +108,23 @@
   </div>
 </div>
 
-<script src="config.js?v=202611142235"></script>
-<script src="catalog.js?v=202611142235"></script>
-<script src="auth.js?v=202611142235"></script>
+<div class="modal-overlay" id="product-feedback-modal" style="display:none;">
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="product-feedback-close-btn" aria-label="Close">&times;</button>
+    <h2>Send us feedback</h2>
+    <form class="feedback-form" id="product-feedback-form">
+      <textarea id="product-feedback-text" placeholder="Type your feedback here..." required></textarea>
+      <div class="feedback-form-foot">
+        <span class="hint" id="product-feedback-status">We read all the submissions carefully :)</span>
+        <button type="submit" class="btn btn-primary" id="product-feedback-submit">Submit</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="config.js?v=202611291324"></script>
+<script src="catalog.js?v=202611291324"></script>
+<script src="auth.js?v=202611291324"></script>
 <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async></script>
 <script>
   if (!requireLogin()) {
@@ -124,13 +139,21 @@
   const isPlaceholder = (v) => !v || v.startsWith("REPLACE_WITH");
 
   if (!caseInfo || isPlaceholder(CONFIG.backendUrl) || isPlaceholder(CONFIG.agentId)) {
-    document.getElementById("not-configured").style.display = "flex";
+    document.getElementById("not-configured").style.display = "block";
   } else {
     document.getElementById("session-content").style.display = "block";
-    document.getElementById("case-title").textContent = caseInfo.title;
-    document.getElementById("case-subtitle").textContent = caseInfo.subtitle;
+    document.title = `${caseInfo.title} case — Loudcase`;
+    document.getElementById("case-title").textContent = caseInfo.subtitle;
+    document.getElementById("case-subtitle").textContent = `${caseInfo.title} · ${caseInfo.skill}`;
     document.getElementById("back-link").href = companyUrl(caseInfo.title);
-    document.getElementById("back-link-label").textContent = `Back to ${caseInfo.title}`;
+    document.getElementById("back-link-label").textContent = caseInfo.title;
+    const icon = document.getElementById("case-icon");
+    const slug = companySlug(caseInfo.title);
+    if (COMPANY_ICONS.has(slug)) {
+      icon.innerHTML = `<img src="assets/company-icons/${slug}.svg" alt="">`;
+    } else {
+      icon.textContent = caseInfo.title.charAt(0);
+    }
 
     // One shared Agent for the whole library -- which case runs is passed
     // per-conversation via dynamic-variables, which fills in the
@@ -140,18 +163,13 @@
     // first_message is passed the same way, filling in the Agent's "First
     // message" field ({{first_message}}) so ElevenLabs speaks the case's
     // exact opening line itself via its own TTS -- it does NOT go through
-    // our custom LLM. This matters because an empty "First message" field
-    // just makes the agent wait silently for the user to speak first,
-    // which would never happen (the candidate doesn't know the case yet).
-    // Generate our OWN session id client-side, before the call even starts,
-    // instead of trying to capture ElevenLabs' internal conversation id
-    // after the fact. This is the reliable fix: we don't know the exact
-    // shape of the widget's events, and even if we captured ElevenLabs'
-    // own id, our backend never sees it during the call (it's not part of
-    // the custom-LLM request), so it wouldn't match the filename our
-    // server actually saves the transcript under. Generating the id
-    // ourselves and threading it through as a dynamic variable means both
-    // sides agree on it from the very first turn.
+    // our custom LLM. An empty "First message" field would make the agent
+    // wait silently for the candidate to speak first.
+    //
+    // The session id is generated client-side, before the call starts, and
+    // threaded through as a dynamic variable so the browser and the server
+    // agree on the transcript file name from the first turn (ElevenLabs' own
+    // conversation id never reaches our custom-LLM endpoint).
     const generatedSessionId = crypto.randomUUID().slice(0, 12);
 
     const widget = document.getElementById("convai-widget");
@@ -193,11 +211,9 @@
       // detail is {score_summary, message, show_upgrade_cta} once the
       // candidate has used up their free interviews (or, for a Premium
       // user, hit the quiet fair-use cap) -- they still get scored, just
-      // not the full rubric breakdown, so show the score first and the
-      // message below it. The Get Premium CTA only makes sense for a free
-      // user hitting their limit, not a Premium user hitting the fair-use
-      // cap (they're already Premium) -- show_upgrade_cta distinguishes
-      // the two. Defaults to shown if the field is missing, for safety.
+      // not the full rubric breakdown. The Get Premium CTA only makes sense
+      // for a free user (show_upgrade_cta distinguishes the two); defaults
+      // to shown if the field is missing.
       modalBody.innerHTML = `<h2>Your scorecard</h2>`;
       if (detail && detail.score_summary) {
         const pre = document.createElement("pre");
@@ -206,25 +222,25 @@
         modalBody.appendChild(pre);
       }
       const p = document.createElement("p");
+      p.style.marginTop = "14px";
       p.textContent = (detail && detail.message) || detail;
       modalBody.appendChild(p);
       const showUpgradeCta = !(detail && detail.show_upgrade_cta === false);
       if (showUpgradeCta) {
         modalBody.insertAdjacentHTML(
           "beforeend",
-          `<div style="text-align:center;">
-             <button type="button" class="btn" id="modal-get-premium-btn" style="display:inline-block; margin-top:12px;"><span class="btn-shine">Get Premium</span></button>
-             <p class="hint" id="modal-premium-error" style="display:none;"></p>
+          `<div style="margin-top:18px;">
+             <button type="button" class="btn btn-primary" id="modal-get-premium-btn">Get Premium</button>
+             <p class="error-text" id="modal-premium-error" style="display:none;"></p>
            </div>`
         );
         document.getElementById("modal-get-premium-btn").addEventListener("click", startCheckout);
-        enhanceAllButtonSpotlights(modalBody);
       }
     }
 
     // Same checkout flow as the "Get Premium" button on index.html --
     // creates a real Stripe Checkout session server-side and opens it in a
-    // new tab, rather than just linking to the marketing pricing section.
+    // new tab.
     async function startCheckout() {
       const btn = document.getElementById("modal-get-premium-btn");
       const errorEl = document.getElementById("modal-premium-error");
@@ -266,10 +282,8 @@
       modalBody.appendChild(p);
     }
     function showGenericError() {
-      // For failures with no useful detail to show (a network-level
-      // fetch() rejection like "TypeError: Failed to fetch" carries no
-      // information a candidate can act on) -- point them at a retry and a
-      // way to reach us instead of surfacing the raw JS error message.
+      // A network-level fetch() rejection carries no information a
+      // candidate can act on -- point them at a retry and a way to reach us.
       modalBody.innerHTML = `<h2>Something went wrong</h2>`;
       const p = document.createElement("p");
       p.className = "hint";
@@ -277,15 +291,12 @@
       modalBody.appendChild(p);
       modalBody.insertAdjacentHTML(
         "beforeend",
-        `<p class="hint"><a href="mailto:diegomazorosete@gmail.com?subject=Loudcase%20feedback">Send feedback to our team</a></p>`
+        `<p class="hint"><a href="mailto:diegomazorosete@gmail.com?subject=Loudcase%20feedback" style="color:var(--text)">Send feedback to our team</a></p>`
       );
     }
     function showAuthError(detail) {
-      // Deliberately NOT calling logout() here -- that clears the token and
-      // redirects immediately with zero explanation, which is exactly what
-      // made a real 401 look like the app randomly logging the candidate
-      // out mid-interview. Show why, and let them choose to re-login instead
-      // of doing it to them silently.
+      // Deliberately NOT calling logout() here -- that would redirect with
+      // zero explanation mid-interview. Show why, and let them choose.
       modalBody.innerHTML = `<h2>Couldn't fetch your scorecard</h2>`;
       const p = document.createElement("p");
       p.className = "hint";
@@ -293,7 +304,7 @@
       modalBody.appendChild(p);
       modalBody.insertAdjacentHTML(
         "beforeend",
-        `<button type="button" class="btn secondary" id="modal-relogin-btn" style="margin-top:12px;">Log in again</button>`
+        `<button type="button" class="btn btn-secondary" id="modal-relogin-btn" style="margin-top:14px;">Log in again</button>`
       );
       document.getElementById("modal-relogin-btn").addEventListener("click", logout);
     }
@@ -318,13 +329,9 @@
           return;
         }
         if (res.status === 404) {
-          // The backend only saves a transcript once the candidate's first
-          // reply reaches our custom LLM (the interviewer's opening line is
-          // spoken directly by ElevenLabs' own TTS and never touches our
-          // server) -- so ending the call without ever answering means no
-          // session file exists yet. That's an expected outcome, not a
-          // broken request, so say so plainly instead of surfacing the
-          // raw "No saved session at ..." backend detail.
+          // No transcript is saved until the candidate's first reply reaches
+          // our custom LLM, so ending the call without answering means
+          // there's nothing to score yet -- expected, not a broken request.
           showError("You ended the interview before responding to the case, so there's nothing to score yet. Try again and share your approach before ending the call.");
           return;
         }
@@ -345,25 +352,11 @@
       runScoring();
     });
 
-    // Auto-trigger: poll the backend for ElevenLabs' own post-call webhook
-    // having marked this session ended (see agent/server.py's
-    // /webhooks/elevenlabs + /session-status). Every previous attempt at
-    // detecting "call ended" from inside the browser turned out to be
-    // either wrong or actively harmful: there's no "conversationEnded" DOM
-    // event on this widget (confirmed by reading the shipped bundle),
-    // patching window.RTCPeerConnection/WebSocket to watch the transport
-    // broke the widget's own real-time audio handling, and scraping its
-    // rendered text for an "ended the conversation" message can't be
-    // trusted either -- this Agent has custom widget text configured in
-    // the ElevenLabs dashboard (its button reads "Start interview", not
-    // the widget's default "Start a call"), so there's no guarantee the
-    // disconnect string matches what we'd hardcode here.
-    //
-    // The webhook is authoritative and server-to-server, so this just asks
-    // "is it done yet?" every few seconds instead of watching the widget at
-    // all. If the webhook isn't configured yet (or delivery is delayed),
-    // this simply never sees `ended: true` and the manual button above
-    // keeps working exactly as it already does.
+    // Auto-trigger: poll the backend for ElevenLabs' post-call webhook
+    // having marked this session ended (agent/server.py /webhooks/elevenlabs
+    // + /session-status). The widget exposes no reliable "call ended" event,
+    // so the server-side webhook is the source of truth. If it never
+    // arrives, the manual button above keeps working.
     async function pollSessionStatus() {
       if (autoTriggered) return;
       try {
@@ -386,109 +379,6 @@
     pollSessionStatus();
   }
 </script>
-
-<div class="modal-overlay" id="product-feedback-modal" style="display:none;">
-  <div class="modal-card">
-    <button type="button" class="modal-close" id="product-feedback-close-btn" aria-label="Close">&times;</button>
-    <h2>Send us feedback</h2>
-    <form class="feedback-form" id="product-feedback-form">
-      <textarea id="product-feedback-text" placeholder="Type your feedback here..." required></textarea>
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:16px;">
-        <span class="hint" id="product-feedback-status">We read all the submissions carefully :)</span>
-        <button type="submit" class="btn" id="product-feedback-submit"><span class="btn-shine">Submit</span></button>
-      </div>
-    </form>
-  </div>
-</div>
-<script>
-(function () {
-  const fab = document.getElementById("feedback-fab");
-  const modal = document.getElementById("product-feedback-modal");
-  const form = document.getElementById("product-feedback-form");
-  const textarea = document.getElementById("product-feedback-text");
-  const submitBtn = document.getElementById("product-feedback-submit");
-  const status = document.getElementById("product-feedback-status");
-  const FEEDBACK_DEFAULT_STATUS = "We read all the submissions carefully :)";
-
-  function openFeedbackModal() {
-    status.textContent = FEEDBACK_DEFAULT_STATUS;
-    textarea.value = "";
-    modal.style.display = "flex";
-    textarea.focus();
-  }
-  function closeFeedbackModal() {
-    modal.style.display = "none";
-  }
-
-  fab.addEventListener("click", openFeedbackModal);
-  document.getElementById("product-feedback-close-btn").addEventListener("click", closeFeedbackModal);
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) closeFeedbackModal();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal.style.display === "flex") closeFeedbackModal();
-  });
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const message = textarea.value.trim();
-    if (!message) return;
-    submitBtn.disabled = true;
-    status.textContent = "Sending...";
-    try {
-      const res = await fetch(`${CONFIG.backendUrl}/feedback`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...authHeader() },
-        body: JSON.stringify({ message, page: window.location.pathname.split("/").pop() }),
-      });
-      if (res.status === 401) {
-        status.textContent = "Please log in again to send feedback.";
-        submitBtn.disabled = false;
-        return;
-      }
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        status.textContent = data.detail || "Something went wrong sending your feedback.";
-        submitBtn.disabled = false;
-        return;
-      }
-      status.textContent = "Thanks, we got it!";
-      submitBtn.disabled = false;
-      setTimeout(closeFeedbackModal, 1200);
-    } catch (err) {
-      status.textContent = "Something went wrong. Please try again.";
-      submitBtn.disabled = false;
-    }
-  });
-})();
-</script>
-<script>
-  // Cursor-tracking spotlight for .btn (not .btn.secondary), matching
-  // pomelo.la's actual button hover effect (see styles.css for the full
-  // explanation -- their "duplicate text" DOM layer is same-color,
-  // same-position, and functionally invisible; this spotlight is the
-  // effect that's actually visible). Appends a .btn-spotlight overlay and
-  // keeps its --x/--y CSS vars updated on mousemove; safe to call more
-  // than once since already-enhanced elements are skipped -- needed here
-  // since showUpsell() inserts a fresh .btn at runtime, after this
-  // initial pass already ran.
-  function enhanceButtonSpotlight(btn) {
-    if (btn.dataset.spotlightEnhanced) return;
-    btn.dataset.spotlightEnhanced = "true";
-    const spot = document.createElement("span");
-    spot.className = "btn-spotlight";
-    spot.setAttribute("aria-hidden", "true");
-    btn.appendChild(spot);
-    btn.addEventListener("mousemove", (e) => {
-      const rect = btn.getBoundingClientRect();
-      spot.style.setProperty("--x", `${e.clientX - rect.left}px`);
-      spot.style.setProperty("--y", `${e.clientY - rect.top}px`);
-    });
-  }
-  function enhanceAllButtonSpotlights(root) {
-    (root || document).querySelectorAll(".btn:not(.secondary)").forEach(enhanceButtonSpotlight);
-  }
-  enhanceAllButtonSpotlights();
-</script>
+<script src="feedback.js?v=202611291324"></script>
 </body>
 </html>

@@ -12,8 +12,8 @@ cd "$(dirname "$0")"
 v=$(date +%Y%m%d%H%M)
 for f in *.html; do
   sed -E -i.bak \
-    -e "s/(href=\"styles\.css)(\?v=[0-9]+)?\"/\1?v=$v\"/g" \
-    -e "s/(src=\"(auth|catalog|config)\.js)(\?v=[0-9]+)?\"/\1?v=$v\"/g" \
+    -e "s/(href=\"(styles|lc|redesign)\.css)(\?v=[0-9]+)?\"/\1?v=$v\"/g" \
+    -e "s/(src=\"(auth|catalog|config|feedback)\.js)(\?v=[0-9]+)?\"/\1?v=$v\"/g" \
     "$f"
   rm -f "$f.bak"
 done

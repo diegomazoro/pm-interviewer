@@ -7,53 +7,96 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=202611142235">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lc.css?v=202611291324">
+<style>
+.page { padding-top: 56px; padding-bottom: 96px; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 32px; flex-wrap: wrap; }
+.head .muted { margin: 8px 0 0; max-width: 620px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 24px; }
+.stat { padding: 20px; border-right: 1px solid var(--border); }
+.stat:last-child { border-right: none; }
+.stat span { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+.stat b { font: 500 28px/1 var(--mono); letter-spacing: -0.03em; }
+.stat b small { font-size: 14px; color: var(--text-muted); }
+.stat b.word { font: 500 18px/1.2 var(--sans); letter-spacing: -0.01em; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { text-align: left; font: 500 12px var(--mono); color: var(--text-faint); padding: 12px 20px; border-bottom: 1px solid var(--border); }
+.table td { padding: 16px 20px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table tr:last-child td { border-bottom: none; }
+.table tbody tr:hover { background: rgba(255,255,255,.02); }
+.co { display: flex; align-items: center; gap: 12px; }
+.co .logo-tile { width: 32px; height: 32px; border-radius: 8px; font: 600 14px var(--sans); }
+.co .logo-tile img { width: 16px; height: 16px; }
+.co b { display: block; font-weight: 500; }
+.co small { color: var(--text-muted); font-size: 13px; }
+.locked { display: block; margin-top: 4px; font-size: 12px; color: var(--text-faint); }
+.score { font: 500 15px var(--mono); }
+.score small { color: var(--text-muted); }
+.bar { width: 80px; height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 6px; }
+.bar i { display: block; height: 100%; background: var(--text); }
+.empty { padding: 40px 28px; text-align: center; }
+.empty p { margin: 8px auto 20px; max-width: 420px; }
+@media (max-width: 800px) { .stats { grid-template-columns: 1fr 1fr; } .stat:nth-child(2) { border-right: none; } .stat:nth-child(-n+2) { border-bottom: 1px solid var(--border); } .hide-sm { display: none; } .table td, .table th { padding: 14px; } }
+/* Phones: each row becomes a stacked card (case on top, score + action below). */
+@media (max-width: 600px) {
+  .table thead { display: none; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table tr { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px 16px; padding: 16px; border-bottom: 1px solid var(--border); }
+  .table tr:last-child { border-bottom: none; }
+  .table td { padding: 0; border: none; }
+  .table td:first-child { grid-column: 1 / -1; }
+  .table td:last-child { text-align: right !important; }
+}
+</style>
 </head>
 <body>
-<nav>
-  <a href="index.html" class="brand" aria-label="Loudcase">
-      <svg width="129" height="27" viewBox="0 0 170 36" aria-hidden="true">
-        <defs>
-          <linearGradient id="logoGrad" x1="0" y1="18" x2="170" y2="18" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#d9720f"/>
-            <stop offset="55%" stop-color="#ef9f27"/>
-            <stop offset="100%" stop-color="#ffcf6b"/>
-          </linearGradient>
-          <mask id="logoGradMask" maskUnits="userSpaceOnUse" x="0" y="0" width="36" height="36">
-            <rect width="36" height="36" rx="10" fill="#ffffff"/>
-            <rect x="9" y="12" width="4" height="12" rx="2" fill="#000000"/>
-            <rect x="16" y="6" width="4" height="24" rx="2" fill="#000000"/>
-            <rect x="23" y="10" width="4" height="16" rx="2" fill="#000000"/>
-          </mask>
-        </defs>
-        <rect width="36" height="36" rx="10" fill="url(#logoGrad)" mask="url(#logoGradMask)"/>
-        <text x="47" y="18" dominant-baseline="central" text-anchor="start" font-family="Bricolage Grotesque, sans-serif" font-weight="400" font-size="26" textLength="120" lengthAdjust="spacingAndGlyphs" fill="url(#logoGrad)">Loudcase</text>
-      </svg>
-    </a>
-  <button type="button" class="nav-burger" id="nav-burger" aria-label="Menu" aria-expanded="false" aria-controls="nav-menu">
-    <span></span><span></span><span></span>
-  </button>
-  <div class="nav-menu" id="nav-menu">
-    <div class="nav-links">
-      <a href="practice.html" style="color: var(--text-muted); text-decoration:none; font-size:14px;">Live cases</a>
-      <span style="color: var(--text); font-size:14px; font-weight:600; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:7px;">My interviews</span>
-    </div>
-    <div class="nav-actions">
-      <button type="button" id="feedback-fab" style="background:none; border:1px solid var(--accent); color: var(--accent); font-size:14px; font-family:inherit; cursor:pointer; padding:6px 14px; border-radius:999px;">Feedback?</button>
-      <span id="nav-email" style="color: var(--text-muted); font-size: 14px;"></span>
-      <a href="#" id="logout-link" class="btn secondary" style="padding:8px 16px;font-size:14px;">Log out</a>
+<nav class="nav nav-app">
+  <div class="container nav-inner">
+    <a class="logo" href="index.html"><span class="logo-mark"><i style="height:7px"></i><i style="height:13px"></i><i style="height:9px"></i></span>Loudcase</a>
+    <button type="button" class="burger" id="nav-burger" aria-label="Menu" aria-expanded="false" aria-controls="nav-menu"><span></span><span></span></button>
+    <div class="nav-menu" id="nav-menu">
+      <div class="nav-links"><a href="practice.html">Live cases</a><a class="active" href="history.html">My interviews</a></div>
+      <div class="nav-right">
+        <span class="nav-account"><span id="nav-email"></span></span>
+        <button type="button" id="feedback-fab" class="btn btn-secondary nav-btn">Feedback?</button>
+        <a href="#" id="logout-link" class="btn btn-secondary nav-btn">Log out</a>
+      </div>
     </div>
   </div>
 </nav>
 
-<div class="wrap">
-  <h1>My interviews</h1>
-  <p style="color: var(--text-muted)">Every scored interview you've run. Your first two come with full feedback, after that, upgrade to Premium to unlock detailed feedback on the rest.</p>
+<main class="container page">
+  <div class="head">
+    <div>
+      <h1 class="h1">My interviews</h1>
+      <p class="muted">Every scored interview, newest first. Your first two come with full feedback; after that, Premium unlocks detailed feedback on the rest.</p>
+    </div>
+    <a class="btn btn-primary" href="practice.html">Start a new case</a>
+  </div>
 
-  <div id="history-list" style="margin-top:24px; display:flex; flex-direction:column; gap:16px;"></div>
-  <p id="empty-msg" style="display:none; color: var(--text-muted);">No scored interviews yet. Head to a case and finish one to see it here.</p>
-</div>
+  <p class="hint" id="history-status" style="margin-bottom:16px;">Loading your interviews…</p>
+
+  <div class="card stats" id="stats" style="display:none;">
+    <div class="stat"><span>Interviews</span><b id="stat-count">0</b></div>
+    <div class="stat"><span>Average score</span><b id="stat-avg">–</b></div>
+    <div class="stat"><span>Best skill</span><b class="word" id="stat-skill">–</b></div>
+    <div class="stat"><span>Companies practiced</span><b id="stat-companies">0</b></div>
+  </div>
+
+  <div class="card" id="history-card" style="overflow:hidden; display:none;">
+    <table class="table">
+      <thead><tr><th>Case</th><th class="hide-sm">Skill</th><th>Score</th><th class="hide-sm">Date</th><th></th></tr></thead>
+      <tbody id="history-list"></tbody>
+    </table>
+  </div>
+
+  <div class="card empty" id="empty-msg" style="display:none;">
+    <h3 class="h3">No scored interviews yet</h3>
+    <p class="muted">Pick a company, run a case out loud, and your scorecard will show up here.</p>
+    <a class="btn btn-primary" href="practice.html">Browse cases</a>
+  </div>
+</main>
 
 <div class="modal-overlay" id="feedback-modal" style="display:none;">
   <div class="modal-card">
@@ -63,22 +106,42 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="product-feedback-modal" style="display:none;">
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="product-feedback-close-btn" aria-label="Close">&times;</button>
+    <h2>Send us feedback</h2>
+    <form class="feedback-form" id="product-feedback-form">
+      <textarea id="product-feedback-text" placeholder="Type your feedback here..." required></textarea>
+      <div class="feedback-form-foot">
+        <span class="hint" id="product-feedback-status">We read all the submissions carefully :)</span>
+        <button type="submit" class="btn btn-primary" id="product-feedback-submit">Submit</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.5/purify.min.js"></script>
-<script src="config.js?v=202611142235"></script>
-<script src="auth.js?v=202611142235"></script>
+<script src="config.js?v=202611291324"></script>
+<script src="catalog.js?v=202611291324"></script>
+<script src="auth.js?v=202611291324"></script>
 <script>
   if (!requireLogin()) {
     throw new Error("redirecting to login");
   }
   wireAccountNav();
 
-  function caseTitle(caseId) {
-    const c = CONFIG.cases.find((c) => c.id === caseId);
-    return c ? c.title : caseId;
+  function caseInfo(caseId) {
+    return CONFIG.cases.find((c) => c.id === caseId) || null;
   }
 
-  // ---- Feedback modal ----
+  // "TOTAL: 31/40" -> {got: 31, max: 40}; null if missing/unparseable.
+  function parseScore(summary) {
+    const m = /(\d+)\s*\/\s*(\d+)/.exec(summary || "");
+    return m ? { got: Number(m[1]), max: Number(m[2]) } : null;
+  }
+
+  // ---- Feedback (scorecard) modal ----
   const modal = document.getElementById("feedback-modal");
   const modalTitle = document.getElementById("modal-title");
   const modalBody = document.getElementById("modal-body");
@@ -96,10 +159,8 @@
 
   function openFeedback(title, scorecardMarkdown) {
     modalTitle.textContent = title;
-    // The evaluator's output leans on markdown (bold, numbered lists) --
-    // render it properly instead of dumping raw "**Structuring**: 4/5"
-    // text, and sanitize since transcript-derived text (ultimately shaped
-    // by whatever the candidate said) flows into it.
+    // The evaluator's output leans on markdown -- render it, and sanitize
+    // since transcript-derived text flows into it.
     modalBody.innerHTML = DOMPurify.sanitize(marked.parse(scorecardMarkdown));
     modal.style.display = "flex";
   }
@@ -133,182 +194,85 @@
     }
   }
 
+  function companyTile(name) {
+    const slug = companySlug(name);
+    return COMPANY_ICONS.has(slug)
+      ? `<span class="logo-tile"><img src="assets/company-icons/${slug}.svg" alt=""></span>`
+      : `<span class="logo-tile">${escapeHtml(name.charAt(0))}</span>`;
+  }
+
+  function renderStats(items) {
+    const scored = items.map((it) => ({ it, s: parseScore(it.score_summary), c: caseInfo(it.case_id) }));
+    const pcts = scored.filter((x) => x.s).map((x) => x.s.got / x.s.max);
+    const bySkill = {};
+    scored.forEach((x) => {
+      if (!x.s || !x.c) return;
+      (bySkill[x.c.skill] = bySkill[x.c.skill] || []).push(x.s.got / x.s.max);
+    });
+    const skills = Object.entries(bySkill).map(([k, v]) => [k, v.reduce((a, b) => a + b, 0) / v.length]);
+    skills.sort((a, b) => b[1] - a[1]);
+    const companies = new Set(scored.filter((x) => x.c).map((x) => x.c.title));
+
+    document.getElementById("stat-count").textContent = items.length;
+    document.getElementById("stat-avg").innerHTML = pcts.length
+      ? `${Math.round((pcts.reduce((a, b) => a + b, 0) / pcts.length) * 100)}<small>%</small>`
+      : "–";
+    document.getElementById("stat-skill").textContent = skills.length ? skills[0][0] : "–";
+    document.getElementById("stat-companies").textContent = companies.size;
+    document.getElementById("stats").style.display = "grid";
+  }
+
   (async () => {
+    const statusEl = document.getElementById("history-status");
     try {
       const res = await fetch(`${CONFIG.backendUrl}/history`, { headers: authHeader() });
       if (res.status === 401) {
-        document.getElementById("history-list").textContent =
-          "Your session looks invalid. Please log in again to see your history.";
+        statusEl.textContent = "Your session looks invalid. Please log in again to see your history.";
         return;
       }
       const data = await res.json();
-      const list = document.getElementById("history-list");
-      if (!data.interviews || data.interviews.length === 0) {
+      statusEl.style.display = "none";
+      const items = data.interviews || [];
+      if (items.length === 0) {
         document.getElementById("empty-msg").style.display = "block";
         return;
       }
-      data.interviews.forEach((item) => {
-        const date = new Date(item.created_at * 1000).toLocaleDateString(undefined, {
-          year: "numeric", month: "short", day: "numeric",
-        });
-        const entry = document.createElement("div");
-        entry.className = "case-card";
-
-        const head = document.createElement("div");
-        head.className = "case-card-head";
-        const badge = document.createElement("span");
-        badge.className = "badge";
-        badge.textContent = caseTitle(item.case_id);
-        head.appendChild(badge);
-        entry.appendChild(head);
-
-        const scoreRow = document.createElement("div");
-        scoreRow.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:16px;";
-
-        const h3 = document.createElement("h3");
-        h3.style.margin = "0";
-        h3.textContent = item.score_summary || "Score unavailable";
-        scoreRow.appendChild(h3);
-
+      renderStats(items);
+      const list = document.getElementById("history-list");
+      items.forEach((item) => {
+        const c = caseInfo(item.case_id);
+        const company = c ? c.title : item.case_id;
+        const date = new Date(item.created_at * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+        const s = parseScore(item.score_summary);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><div class="co">${companyTile(company)}<div><b>${escapeHtml(company)}</b><small>${escapeHtml(c ? c.subtitle : "")}</small>
+            ${item.full_feedback ? "" : `<span class="locked">Detailed feedback for this interview is a Premium feature.</span>`}</div></div></td>
+          <td class="hide-sm">${c ? `<span class="tag">${escapeHtml(c.skill)}</span>` : ""}</td>
+          <td>${s
+            ? `<div class="score">${s.got}<small>/${s.max}</small></div><div class="bar"><i style="width:${Math.round((s.got / s.max) * 100)}%"></i></div>`
+            : `<span class="muted">${escapeHtml(item.score_summary || "Score unavailable")}</span>`}</td>
+          <td class="hide-sm muted">${escapeHtml(date)}</td>
+          <td style="text-align:right"></td>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-secondary btn-sm";
         if (item.full_feedback) {
-          const viewBtn = document.createElement("button");
-          viewBtn.type = "button";
-          viewBtn.className = "btn secondary";
-          viewBtn.style.cssText = "align-self:auto; flex-shrink:0;"; // same row as the score, not centered/stacked
-          viewBtn.textContent = "View feedback";
-          viewBtn.addEventListener("click", () => openFeedback(caseTitle(item.case_id), item.scorecard));
-          scoreRow.appendChild(viewBtn);
+          btn.textContent = "View feedback";
+          btn.addEventListener("click", () => openFeedback(company, item.scorecard));
         } else {
-          const upgradeBtn = document.createElement("button");
-          upgradeBtn.type = "button";
-          upgradeBtn.className = "btn secondary";
-          upgradeBtn.style.cssText = "align-self:auto; flex-shrink:0;";
-          upgradeBtn.textContent = "Get Premium";
-          upgradeBtn.addEventListener("click", () => startCheckout(upgradeBtn));
-          scoreRow.appendChild(upgradeBtn);
+          btn.textContent = "Get Premium";
+          btn.addEventListener("click", () => startCheckout(btn));
         }
-        entry.appendChild(scoreRow);
-
-        const dateEl = document.createElement("p");
-        dateEl.style.cssText = "color: var(--text-muted); font-size:13px;";
-        dateEl.textContent = date;
-        entry.appendChild(dateEl);
-
-        if (!item.full_feedback) {
-          const lockedMsg = document.createElement("p");
-          lockedMsg.className = "hint";
-          lockedMsg.textContent = "Detailed feedback for this interview is a Premium feature.";
-          entry.appendChild(lockedMsg);
-        }
-
-        list.appendChild(entry);
+        tr.lastElementChild.appendChild(btn);
+        list.appendChild(tr);
       });
+      document.getElementById("history-card").style.display = "block";
     } catch (err) {
-      document.getElementById("history-list").textContent = `Failed to load history: ${err}`;
+      statusEl.textContent = "Couldn't load your interviews. Refresh the page to try again.";
     }
   })();
 </script>
-
-<div class="modal-overlay" id="product-feedback-modal" style="display:none;">
-  <div class="modal-card">
-    <button type="button" class="modal-close" id="product-feedback-close-btn" aria-label="Close">&times;</button>
-    <h2>Send us feedback</h2>
-    <form class="feedback-form" id="product-feedback-form">
-      <textarea id="product-feedback-text" placeholder="Type your feedback here..." required></textarea>
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:16px;">
-        <span class="hint" id="product-feedback-status">We read all the submissions carefully :)</span>
-        <button type="submit" class="btn" id="product-feedback-submit"><span class="btn-shine">Submit</span></button>
-      </div>
-    </form>
-  </div>
-</div>
-<script>
-(function () {
-  const fab = document.getElementById("feedback-fab");
-  const modal = document.getElementById("product-feedback-modal");
-  const form = document.getElementById("product-feedback-form");
-  const textarea = document.getElementById("product-feedback-text");
-  const submitBtn = document.getElementById("product-feedback-submit");
-  const status = document.getElementById("product-feedback-status");
-  const FEEDBACK_DEFAULT_STATUS = "We read all the submissions carefully :)";
-
-  function openFeedbackModal() {
-    status.textContent = FEEDBACK_DEFAULT_STATUS;
-    textarea.value = "";
-    modal.style.display = "flex";
-    textarea.focus();
-  }
-  function closeFeedbackModal() {
-    modal.style.display = "none";
-  }
-
-  fab.addEventListener("click", openFeedbackModal);
-  document.getElementById("product-feedback-close-btn").addEventListener("click", closeFeedbackModal);
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) closeFeedbackModal();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal.style.display === "flex") closeFeedbackModal();
-  });
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const message = textarea.value.trim();
-    if (!message) return;
-    submitBtn.disabled = true;
-    status.textContent = "Sending...";
-    try {
-      const res = await fetch(`${CONFIG.backendUrl}/feedback`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...authHeader() },
-        body: JSON.stringify({ message, page: window.location.pathname.split("/").pop() }),
-      });
-      if (res.status === 401) {
-        status.textContent = "Please log in again to send feedback.";
-        submitBtn.disabled = false;
-        return;
-      }
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        status.textContent = data.detail || "Something went wrong sending your feedback.";
-        submitBtn.disabled = false;
-        return;
-      }
-      status.textContent = "Thanks, we got it!";
-      submitBtn.disabled = false;
-      setTimeout(closeFeedbackModal, 1200);
-    } catch (err) {
-      status.textContent = "Something went wrong. Please try again.";
-      submitBtn.disabled = false;
-    }
-  });
-})();
-</script>
-<script>
-  // Cursor-tracking spotlight for .btn (not .btn.secondary), matching
-  // pomelo.la's actual button hover effect (see styles.css for the full
-  // explanation -- their "duplicate text" DOM layer is same-color,
-  // same-position, and functionally invisible; this spotlight is the
-  // effect that's actually visible). Appends a .btn-spotlight overlay and
-  // keeps its --x/--y CSS vars updated on mousemove; safe to call more
-  // than once since already-enhanced elements are skipped.
-  function enhanceButtonSpotlight(btn) {
-    if (btn.dataset.spotlightEnhanced) return;
-    btn.dataset.spotlightEnhanced = "true";
-    const spot = document.createElement("span");
-    spot.className = "btn-spotlight";
-    spot.setAttribute("aria-hidden", "true");
-    btn.appendChild(spot);
-    btn.addEventListener("mousemove", (e) => {
-      const rect = btn.getBoundingClientRect();
-      spot.style.setProperty("--x", `${e.clientX - rect.left}px`);
-      spot.style.setProperty("--y", `${e.clientY - rect.top}px`);
-    });
-  }
-  function enhanceAllButtonSpotlights(root) {
-    (root || document).querySelectorAll(".btn:not(.secondary)").forEach(enhanceButtonSpotlight);
-  }
-  enhanceAllButtonSpotlights();
-</script>
+<script src="feedback.js?v=202611291324"></script>
 </body>
 </html>

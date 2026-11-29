@@ -3,350 +3,371 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Loudcase — Live Case Interview Practice for PMs</title>
-<meta name="description" content="Loudcase is where Product Managers practice live, voice-based case interviews out loud, and get an instant scorecard.">
+<title>Loudcase — Practice PM interviews out loud</title>
+<meta name="description" content="Practice live, voice-based PM case interviews out loud with an AI interviewer and get an instant scorecard.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=202611142235">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lc.css?v=202611291324">
+<style>
+/* Hero: full-bleed documentary video */
+.hero { position: relative; min-height: min(86vh, 820px); display: flex; align-items: flex-end; border-bottom: 1px solid var(--border); overflow: hidden; }
+.hero .footage { position: absolute; inset: 0; }
+.hero-photo { position: absolute; inset: 0; background: url("assets/hero/hero-street.jpg") 70% center / cover no-repeat; }
+.hero-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,11,.85) 0%, rgba(10,10,11,.55) 45%, rgba(10,10,11,.05) 75%), linear-gradient(0deg, rgba(10,10,11,.9) 0%, rgba(10,10,11,0) 40%); }
+/* Mobile: photo on top (framed on his face), text below it -- no overlap. */
+@media (max-width: 600px) {
+  .hero { background: var(--bg); }
+  .hero-photo { bottom: auto; height: 400px; background-position: 74% 18%; background-size: cover; }
+  .hero-scrim { bottom: auto; height: 400px; background: linear-gradient(0deg, var(--bg) 0%, rgba(10,10,11,.55) 22%, rgba(10,10,11,0) 55%); }
+  .hero-content { padding-top: 340px; padding-bottom: 36px; }
+  .hero + section { padding-top: 40px; }
+}
+.hero .footage-label { top: 84px; right: 24px; }
+.hero-content { position: relative; width: 100%; padding-bottom: 56px; }
+/* Tighter handoff from the hero into the first section (was ~180px of empty black). */
+.hero + section { padding-top: 72px; }
+.hero-live { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 var(--mono); color: var(--text-muted); margin-bottom: 22px; }
+.hero h1 { max-width: 820px; }
+.hero .lede { max-width: 620px; margin: 22px 0 30px; color: #C4C4CA; text-wrap: balance; }
+.hero-cta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.hero-trust { margin-top: 16px; font-size: 13px; color: var(--text-faint); }
+
+section { padding: 112px 0; border-bottom: 1px solid var(--border); }
+.section-head { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; margin-bottom: 48px; }
+.section-head .lede { font-size: 16px; }
+
+/* Contexts */
+.contexts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ctx { position: relative; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--border); aspect-ratio: 4/5; }
+.ctx { margin: 0; }
+.ctx img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ctx::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10,10,11,.75) 0%, rgba(10,10,11,0) 40%); }
+.ctx figcaption { position: absolute; left: 16px; bottom: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+.ctx .footage-label { left: 14px; bottom: 14px; }
+.ctx-metro .footage { background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(255,255,255,.018) 22px 23px), linear-gradient(160deg, #1b2027, #0f1216); }
+.ctx-home .footage { background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(255,255,255,.018) 22px 23px), linear-gradient(160deg, #2b231d, #15110d); }
+
+/* Logos */
+.logos { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 34px; }
+.logos span { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 500; color: var(--text-muted); }
+.logos img { width: 18px; height: 18px; opacity: .8; }
+
+/* Call */
+.call-grid { display: grid; grid-template-columns: 400px 1fr; gap: 80px; align-items: center; }
+.phone { width: 330px; height: 670px; border-radius: 46px; padding: 11px; background: #000; border: 1px solid var(--border-strong); box-shadow: 0 40px 80px rgba(0,0,0,.5); margin: 0 auto; }
+.screen { position: relative; height: 100%; border-radius: 36px; background: #0C0C0E; display: flex; flex-direction: column; padding: 58px 22px 26px; overflow: hidden; }
+.notch { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 92px; height: 26px; border-radius: 20px; background: #000; }
+.call-top { display: flex; justify-content: space-between; align-items: center; font: 500 12px/1 var(--mono); color: var(--text-muted); }
+.call-top span:first-child { display: inline-flex; align-items: center; gap: 7px; color: var(--text); }
+.call-co { display: flex; align-items: center; gap: 12px; margin-top: 44px; }
+.call-co b { display: block; font-weight: 500; }
+.call-co small { font-size: 12px; color: var(--text-muted); }
+.call-q { font: 600 25px/1.2 var(--sans); letter-spacing: -0.025em; margin: 24px 0 0; }
+.call-transcript { margin-top: 20px; font-size: 13px; color: var(--text-muted); border-left: 2px solid var(--border-strong); padding-left: 12px; }
+.screen .wave { margin-top: auto; }
+.speaking { text-align: center; font-size: 12px; color: var(--text-muted); margin: 8px 0 24px; }
+.call-actions { display: flex; justify-content: center; gap: 20px; }
+.round { width: 58px; height: 58px; border-radius: 999px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border); }
+.round.end { background: var(--error); border-color: transparent; }
+.round svg { width: 22px; height: 22px; }
+.steps { list-style: none; margin: 40px 0 0; padding: 0; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 52px 1fr; padding: 22px 0; border-top: 1px solid var(--border); }
+.steps li::before { content: "0" counter(s); font: 500 13px/1.5 var(--mono); color: var(--text-faint); }
+.steps p { margin: 4px 0 0; color: var(--text-muted); }
+
+/* Skills */
+.skills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.skill { padding: 20px; display: flex; flex-direction: column; gap: 10px; min-height: 170px; }
+.skill .mono { font-size: 12px; color: var(--text-faint); }
+.skill p { margin: auto 0 0; font-size: 14px; color: var(--text-muted); }
+
+/* Scorecard */
+.score-window .window-bar span:last-child { margin-left: auto; }
+.score-body { display: grid; grid-template-columns: 280px 1fr; }
+.score-side { padding: 28px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 18px; }
+.score-total { font: 500 64px/1 var(--mono); letter-spacing: -0.04em; }
+.score-total small { font-size: 20px; color: var(--text-muted); letter-spacing: 0; }
+.score-side .tag { align-self: flex-start; }
+.score-dims { padding: 8px 28px; }
+.dim { display: grid; grid-template-columns: 1fr 120px 44px; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.dim:last-child { border-bottom: none; }
+.dim-name { font-weight: 500; font-size: 14px; }
+.dim-why { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.track { height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.fill { height: 100%; background: var(--text); }
+.dim .mono { text-align: right; font-size: 13px; color: var(--text-muted); }
+
+/* Pricing */
+.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 880px; }
+.plan { padding: 28px; display: flex; flex-direction: column; gap: 22px; }
+.plan-premium { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+.plan-head { display: flex; justify-content: space-between; align-items: center; }
+.plan-price { font: 600 44px/1 var(--sans); letter-spacing: -0.04em; }
+.plan-price small { font: 400 14px var(--sans); color: var(--text-muted); letter-spacing: 0; margin-left: 6px; }
+.plan ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.plan li { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); color: var(--text-muted); }
+.plan li::before { content: "✓"; color: var(--text); font-size: 13px; }
+.plan li.no::before { content: "–"; color: var(--text-faint); }
+.plan li.no { color: var(--text-faint); }
+.plan .btn { margin-top: auto; }
+
+/* FAQ */
+.faq { display: grid; grid-template-columns: 1fr 1.6fr; gap: 64px; }
+.faq details { border-top: 1px solid var(--border); padding: 18px 0; }
+.faq details:last-child { border-bottom: 1px solid var(--border); }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; font-weight: 500; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--text-muted); font-family: var(--mono); }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { margin: 10px 0 0; color: var(--text-muted); }
+
+/* Final CTA */
+.final { text-align: left; border-bottom: none; }
+.final-box { padding: 56px; display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap; }
+
+@media (max-width: 960px) {
+  .section-head, .call-grid, .faq, .score-body { grid-template-columns: 1fr; }
+  .score-side { border-right: none; border-bottom: 1px solid var(--border); }
+  .skills { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  section { padding: 72px 0; }
+  .plans { grid-template-columns: 1fr; }
+  /* Skills: same horizontal swipe as the context photos. */
+  .skills { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -24px; padding: 0 24px; scroll-padding: 0 24px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .skills::-webkit-scrollbar { display: none; }
+  .skill { flex: 0 0 58%; min-height: 150px; scroll-snap-align: start; }
+  /* Context photos: horizontal swipe carousel instead of a tall stack. */
+  .contexts { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -24px; padding: 0 24px; scroll-padding: 0 24px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .contexts::-webkit-scrollbar { display: none; }
+  .ctx { flex: 0 0 66%; scroll-snap-align: start; }
+  .hero { min-height: 0; }
+  .hero .footage-label { display: none; }
+  .phone { width: 290px; height: 590px; }
+  .dim { grid-template-columns: 1fr 44px; }
+  .dim .track { display: none; }
+  .final-box { padding: 32px; }
+}
+</style>
 </head>
 <body>
-<nav>
-  <a href="index.html" class="brand" aria-label="Loudcase">
-      <svg width="129" height="27" viewBox="0 0 170 36" aria-hidden="true">
-        <defs>
-          <linearGradient id="logoGrad" x1="0" y1="18" x2="170" y2="18" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#d9720f"/>
-            <stop offset="55%" stop-color="#ef9f27"/>
-            <stop offset="100%" stop-color="#ffcf6b"/>
-          </linearGradient>
-          <mask id="logoGradMask" maskUnits="userSpaceOnUse" x="0" y="0" width="36" height="36">
-            <rect width="36" height="36" rx="10" fill="#ffffff"/>
-            <rect x="9" y="12" width="4" height="12" rx="2" fill="#000000"/>
-            <rect x="16" y="6" width="4" height="24" rx="2" fill="#000000"/>
-            <rect x="23" y="10" width="4" height="16" rx="2" fill="#000000"/>
-          </mask>
-        </defs>
-        <rect width="36" height="36" rx="10" fill="url(#logoGrad)" mask="url(#logoGradMask)"/>
-        <text x="47" y="18" dominant-baseline="central" text-anchor="start" font-family="Bricolage Grotesque, sans-serif" font-weight="400" font-size="26" textLength="120" lengthAdjust="spacingAndGlyphs" fill="url(#logoGrad)">Loudcase</text>
-      </svg>
-    </a>
-  <div style="display:flex; align-items:center; gap:16px;">
-    <a href="login.html" class="btn secondary" style="padding:8px 16px;font-size:14px;">Log in</a>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a class="logo" href="index.html"><span class="logo-mark"><i style="height:7px"></i><i style="height:13px"></i><i style="height:9px"></i></span>Loudcase</a>
+    <div class="nav-links"><a href="#how">How it works</a><a href="#scorecard">Scorecard</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
+    <div class="nav-right"><a class="btn btn-ghost" href="login.html">Log in</a><a class="btn btn-primary" href="practice.html">Start free</a></div>
   </div>
 </nav>
 
-<div class="wrap">
-  <div class="hero hero-split">
-    <div class="hero-copy">
-      <span class="hero-kicker">Voice-based interview practice</span>
-      <h1>Ace your live Product Manager interviews</h1>
-      <p>
-        Loudcase helps you practice live case interviews you'll actually
-        face for Product Manager roles at top tech companies.
-      </p>
-      <a class="btn" href="practice.html"><span class="btn-shine">Start practicing</span></a>
-      <p class="hero-trust">Free to start. No credit card required.</p>
+<header class="hero">
+  <div class="hero-photo" role="img" aria-label="A man walking down a city street at sunset, talking through a case on his phone with earbuds in"></div>
+  <div class="hero-scrim"></div>
+  <div class="container hero-content">
+    <div class="hero-live"><span class="live-dot"></span>Live voice interviews for PM roles</div>
+    <h1 class="display">Practice your PM interview out loud. Anywhere.</h1>
+    <p class="lede">Call an AI interviewer from your phone, work through a <span style="white-space:nowrap">real-style</span> case, and get a scored breakdown the moment you hang up.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary btn-lg" href="practice.html">Start a free case</a>
+      <a class="btn btn-ghost" href="#scorecard">See a sample scorecard →</a>
     </div>
+    <p class="hero-trust">2 free interviews · No credit card required</p>
+  </div>
+</header>
 
-    <div class="hero-visual" aria-hidden="true">
-      <div class="hero-visual-glow"></div>
-      <div class="call-card">
-        <div class="call-card-header">
-          <span class="call-orb"></span>
-          <div class="call-card-titles">
-            <div class="call-card-title">Live case interview</div>
-            <div class="call-card-sub">Figma: Why did satisfaction drop?</div>
-          </div>
-          <span class="call-live" title="Live"><span class="call-live-dot"></span>Live</span>
-        </div>
-        <div class="call-waveform">
-          <span></span><span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span><span></span>
-        </div>
-        <div class="call-transcript">
-          <p class="call-line call-line-interviewer">Satisfaction dropped from 42 to 28 for paid users this quarter&hellip;</p>
-          <p class="call-line call-line-candidate">Let's start by segmenting: is this concentrated in one plan tier, or&hellip;</p>
+<section>
+  <div class="container">
+    <div class="section-head">
+      <div><p class="eyebrow">Wherever you are</p><h2 class="h2">On the walk to work. On the commute. At home.</h2></div>
+      <p class="lede">A real case interview is a conversation, so you practice it like one:<br>out loud, on your phone, in the minutes you actually have.</p>
+    </div>
+    <div class="contexts">
+      <figure class="ctx"><img src="assets/hero/ctx-street-final.jpg" alt="A young woman in a denim jacket walking down a Manhattan sidewalk, talking through a case with earbuds in" loading="lazy"><figcaption><span class="live-dot"></span>On the way to work</figcaption></figure>
+      <figure class="ctx"><img src="assets/hero/ctx-metro-final.jpg" alt="A young man on a subway seat with headphones on, talking through an answer on his phone" loading="lazy"><figcaption><span class="live-dot"></span>On the commute</figcaption></figure>
+      <figure class="ctx"><img src="assets/hero/ctx-home-final.jpg" alt="A young woman in a hoodie at her desk at home, talking to her phone on speaker" loading="lazy"><figcaption><span class="live-dot"></span>At home</figcaption></figure>
+    </div>
+    <div style="margin-top:64px">
+      <p class="eyebrow">Cases modeled on PM interviews at</p>
+      <div class="logos">
+        <span><img src="assets/company-icons/stripe.svg" alt="">Stripe</span>
+        <span><img src="assets/company-icons/figma.svg" alt="">Figma</span>
+        <span><img src="assets/company-icons/notion.svg" alt="">Notion</span>
+        <span><img src="assets/company-icons/openai.svg" alt="">OpenAI</span>
+        <span><img src="assets/company-icons/anthropic.svg" alt="">Anthropic</span>
+        <span><img src="assets/company-icons/google.svg" alt="">Google</span>
+        <span><img src="assets/company-icons/meta.svg" alt="">Meta</span>
+        <span><img src="assets/company-icons/netflix.svg" alt="">Netflix</span>
+        <span class="dim-text">+6 more</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="container call-grid">
+    <div class="phone" aria-hidden="true">
+      <div class="screen">
+        <div class="notch"></div>
+        <div class="call-top"><span><span class="live-dot"></span>LIVE</span><span>08:42</span></div>
+        <div class="call-co"><span class="logo-tile"><img src="assets/company-icons/figma.svg" alt=""></span><div><b>Figma</b><small>Diagnosis</small></div></div>
+        <p class="call-q">Why did customer satisfaction drop this quarter?</p>
+        <p class="call-transcript">"Satisfaction dropped from 42 to 28 for paid users…"</p>
+        <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="speaking">You're speaking</p>
+        <div class="call-actions">
+          <span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="#F4F4F5" stroke-width="1.6"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span>
+          <span class="round end"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 14c4.5-4 11.5-4 16 0l-2 2.5-3-1V13c-2-.6-4-.6-6 0v2.5l-3 1z"/></svg></span>
         </div>
       </div>
-      <div class="score-badge">
-        <span class="score-badge-label">Scorecard</span>
-        <span class="score-badge-value">34<span>/40</span></span>
-      </div>
     </div>
-  </div>
-</div>
-
-<div class="wrap marquee-title-wrap">
-  <p class="marquee-title">Live cases from top companies</p>
-</div>
-
-<div class="logo-marquee" aria-label="Practice for roles at companies like these">
-  <div class="logo-track">
-    <img src="assets/logos/anthropic.svg" alt="Anthropic" class="logo-marquee-icon">
-    <img src="assets/logos/openai.svg" alt="OpenAI" class="logo-marquee-icon">
-    <img src="assets/logos/figma.svg" alt="Figma" class="logo-marquee-icon">
-    <img src="assets/logos/stripe.svg" alt="Stripe" class="logo-marquee-icon">
-    <img src="assets/logos/google.svg" alt="Google" class="logo-marquee-icon">
-    <img src="assets/logos/meta.svg" alt="Meta" class="logo-marquee-icon">
-    <img src="assets/logos/revolut.svg" alt="Revolut" class="logo-marquee-icon">
-    <img src="assets/logos/notion.svg" alt="Notion" class="logo-marquee-icon">
-    <img src="assets/logos/mercadolibre.svg" alt="Mercado Libre" class="logo-marquee-icon logo-marquee-icon-wide">
-    <img src="assets/logos/nubank.svg" alt="Nubank" class="logo-marquee-icon">
-    <img src="assets/logos/anthropic.svg" alt="Anthropic" class="logo-marquee-icon">
-    <img src="assets/logos/openai.svg" alt="OpenAI" class="logo-marquee-icon">
-    <img src="assets/logos/figma.svg" alt="Figma" class="logo-marquee-icon">
-    <img src="assets/logos/stripe.svg" alt="Stripe" class="logo-marquee-icon">
-    <img src="assets/logos/google.svg" alt="Google" class="logo-marquee-icon">
-    <img src="assets/logos/meta.svg" alt="Meta" class="logo-marquee-icon">
-    <img src="assets/logos/revolut.svg" alt="Revolut" class="logo-marquee-icon">
-    <img src="assets/logos/notion.svg" alt="Notion" class="logo-marquee-icon">
-    <img src="assets/logos/mercadolibre.svg" alt="Mercado Libre" class="logo-marquee-icon logo-marquee-icon-wide">
-    <img src="assets/logos/nubank.svg" alt="Nubank" class="logo-marquee-icon">
-    <img src="assets/logos/anthropic.svg" alt="Anthropic" class="logo-marquee-icon">
-    <img src="assets/logos/openai.svg" alt="OpenAI" class="logo-marquee-icon">
-    <img src="assets/logos/figma.svg" alt="Figma" class="logo-marquee-icon">
-    <img src="assets/logos/stripe.svg" alt="Stripe" class="logo-marquee-icon">
-    <img src="assets/logos/google.svg" alt="Google" class="logo-marquee-icon">
-    <img src="assets/logos/meta.svg" alt="Meta" class="logo-marquee-icon">
-    <img src="assets/logos/revolut.svg" alt="Revolut" class="logo-marquee-icon">
-    <img src="assets/logos/notion.svg" alt="Notion" class="logo-marquee-icon">
-    <img src="assets/logos/mercadolibre.svg" alt="Mercado Libre" class="logo-marquee-icon logo-marquee-icon-wide">
-    <img src="assets/logos/nubank.svg" alt="Nubank" class="logo-marquee-icon">
-    <img src="assets/logos/anthropic.svg" alt="Anthropic" class="logo-marquee-icon">
-    <img src="assets/logos/openai.svg" alt="OpenAI" class="logo-marquee-icon">
-    <img src="assets/logos/figma.svg" alt="Figma" class="logo-marquee-icon">
-    <img src="assets/logos/stripe.svg" alt="Stripe" class="logo-marquee-icon">
-    <img src="assets/logos/google.svg" alt="Google" class="logo-marquee-icon">
-    <img src="assets/logos/meta.svg" alt="Meta" class="logo-marquee-icon">
-    <img src="assets/logos/revolut.svg" alt="Revolut" class="logo-marquee-icon">
-    <img src="assets/logos/notion.svg" alt="Notion" class="logo-marquee-icon">
-    <img src="assets/logos/mercadolibre.svg" alt="Mercado Libre" class="logo-marquee-icon logo-marquee-icon-wide">
-    <img src="assets/logos/nubank.svg" alt="Nubank" class="logo-marquee-icon">
-  </div>
-</div>
-
-<div class="wrap">
-  <h2 class="section-title">How it works</h2>
-  <div class="steps">
-    <div class="step">
-      <span class="step-number">1</span>
-      <h3>Select the live case</h3>
-      <p>Pick a case modeled on a real PM challenge at a top tech company.</p>
-    </div>
-    <div class="step">
-      <span class="step-number">2</span>
-      <h3>Run live interview</h3>
-      <p>Talk it through out loud with a voice interviewer that pushes back with real follow-ups.</p>
-    </div>
-    <div class="step">
-      <span class="step-number">3</span>
-      <h3>Get score & feedback</h3>
-      <p>Receive an instant scorecard, rated against the same rubric a real interviewer would use.</p>
-    </div>
-  </div>
-
-  <div class="steps-cta">
-    <a class="btn" href="practice.html"><span class="btn-shine">Practice now</span></a>
-  </div>
-</div>
-
-<div class="wrap">
-  <h2 class="section-title">See what real feedback looks like</h2>
-  <p style="text-align:center; color:var(--text-muted); max-width:640px; margin:0 auto 32px;">
-    Every interview ends with a scorecard like this one, an example
-    result from the Revolut case below, graded against the same
-    8-dimension rubric a real case interviewer would use, with evidence
-    cited from what you actually said.
-  </p>
-  <div class="case-card sample-feedback-card" style="max-width:640px; margin:0 auto; text-align:left;">
-    <div class="case-card-head">
-      <span class="badge">PROBLEM SOLVING</span>
-    </div>
-    <h3 style="margin:0;">Revolut: Why are support tickets and response times spiking?</h3>
-    <div class="rendered-feedback">
-      <ol>
-        <li><div class="sample-feedback-item-head"><strong>Problem structuring</strong><span class="sample-feedback-score">4/5</span></div>Opened with a clear split between demand (ticket volume) and capacity (response time) before proposing anything, rather than jumping straight to a fix.</li>
-        <li><div class="sample-feedback-item-head"><strong>Clarifying questions</strong><span class="sample-feedback-score">4/5</span></div>Asked early whether the spike was app-wide or concentrated in one flow, and whether support headcount had changed.</li>
-        <li><div class="sample-feedback-item-head"><strong>Quantitative reasoning</strong><span class="sample-feedback-score">3/5</span></div>Correctly used the 60% volume increase and 4x response-time growth to size the problem, but didn't sanity-check whether headcount alone could explain the full gap.</li>
-        <li><div class="sample-feedback-item-head"><strong>Business/commercial sense</strong><span class="sample-feedback-score">4/5</span></div>Tied the recommendation to churn risk and public complaints, not just an internal SLA metric.</li>
-        <li><div class="sample-feedback-item-head"><strong>Insight generation</strong><span class="sample-feedback-score">3/5</span></div>Identified the recent app update as the likely driver once the exhibit was requested, but didn't probe further into which specific feature was responsible.</li>
-        <li><div class="sample-feedback-item-head"><strong>Synthesis & recommendation</strong><span class="sample-feedback-score">4/5</span></div>Delivered one clear, prioritized recommendation instead of a list of options with no pick.</li>
-        <li><div class="sample-feedback-item-head"><strong>Communication</strong><span class="sample-feedback-score">4/5</span></div>Signposted clearly ("first demand, then capacity") and built on the interviewer's answers instead of re-asking.</li>
-        <li><div class="sample-feedback-item-head"><strong>Composure & adaptability</strong><span class="sample-feedback-score">3/5</span></div>Adjusted reasonably when told the bug-fix ETA was longer than expected, though took a moment to recover the framework.</li>
+    <div>
+      <p class="eyebrow">How it works</p>
+      <h2 class="h2">It feels like a call. Because it is one.</h2>
+      <ol class="steps">
+        <li><div><h3 class="h3">Pick a company and a case</h3><p>14 companies, five cases each, one for every core PM skill.</p></div></li>
+        <li><div><h3 class="h3">Talk it through, out loud</h3><p>A voice interviewer that pushes back with real follow-ups and only shares data when you ask for it.</p></div></li>
+        <li><div><h3 class="h3">Get scored when you hang up</h3><p>An instant scorecard, rated against the rubric a real interviewer would use, with evidence from what you said.</p></div></li>
       </ol>
-      <p class="sample-feedback-total">TOTAL: <span class="sample-feedback-total-value">29/40</span></p>
+      <a class="btn btn-secondary" href="practice.html" style="margin-top:28px">Browse the cases</a>
     </div>
   </div>
-</div>
+</section>
 
-<div class="wrap" id="pricing">
-  <h2 class="section-title">Plans and pricing</h2>
-
-  <div class="pricing-table-wrap">
-    <table class="pricing-table">
-      <thead>
-        <tr>
-          <th class="pricing-table-label"></th>
-          <th>
-            <div class="pricing-col-head">Free</div>
-            <div class="pricing-col-price">$0</div>
-          </th>
-          <th class="premium-col">
-            <span class="pricing-badge">Best value</span>
-            <div class="pricing-col-head">Premium</div>
-            <div class="pricing-col-price">$150<span class="pricing-period">one-time</span></div>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td class="pricing-table-label">Live case interviews</td>
-          <td>2 interviews</td>
-          <td class="premium-col">Unlimited</td>
-        </tr>
-        <tr>
-          <td class="pricing-table-label">Access to new cases & interview updates</td>
-          <td><span class="pricing-check" aria-label="Included"></span></td>
-          <td class="premium-col"><span class="pricing-check" aria-label="Included"></span></td>
-        </tr>
-        <tr>
-          <td class="pricing-table-label">Score after each interview</td>
-          <td><span class="pricing-check" aria-label="Included"></span></td>
-          <td class="premium-col"><span class="pricing-check" aria-label="Included"></span></td>
-        </tr>
-        <tr>
-          <td class="pricing-table-label">Detailed feedback from the interviewer</td>
-          <td><span class="pricing-check" aria-label="Included"></span></td>
-          <td class="premium-col"><span class="pricing-check" aria-label="Included"></span></td>
-        </tr>
-        <tr>
-          <td class="pricing-table-label">History of past scores & feedback</td>
-          <td><span class="pricing-dash" aria-label="Not included"></span></td>
-          <td class="premium-col"><span class="pricing-check" aria-label="Included"></span></td>
-        </tr>
-      </tbody>
-      <tfoot>
-        <tr>
-          <td class="pricing-table-label"></td>
-          <td><a class="btn secondary" href="practice.html" style="width:100%; text-align:center; box-sizing:border-box; display:block;">Start free</a></td>
-          <td class="premium-col">
-            <button class="btn get-premium-btn" type="button" style="width:100%; box-sizing:border-box; display:block;"><span class="btn-shine">Get Premium</span></button>
-            <p class="pricing-error" style="display:none;"></p>
-          </td>
-        </tr>
-      </tfoot>
-    </table>
-  </div>
-
-  <!-- Mobile-only equivalent of the table above: below the breakpoint a
-       horizontally-scrolling table hid the Premium column off-screen with
-       no visual cue, so both plans are shown here as stacked cards
-       instead -- see the pricing-table-wrap / pricing-cards toggle in
-       styles.css. Content is duplicated (not generated from the table)
-       to keep this a plain content change, matching how nav/markup is
-       already duplicated per page elsewhere on the site; keep the two in
-       sync if pricing/features change. -->
-  <div class="pricing-cards">
-    <div class="pricing-card">
-      <div class="pricing-col-head">Free</div>
-      <div class="pricing-col-price">$0</div>
-      <ul class="pricing-card-features">
-        <li><span>Live case interviews</span><span>2 interviews</span></li>
-        <li><span>Access to new cases &amp; interview updates</span><span class="pricing-check" aria-label="Included"></span></li>
-        <li><span>Score after each interview</span><span class="pricing-check" aria-label="Included"></span></li>
-        <li><span>Detailed feedback from the interviewer</span><span class="pricing-check" aria-label="Included"></span></li>
-        <li><span>History of past scores &amp; feedback</span><span class="pricing-dash" aria-label="Not included"></span></li>
-      </ul>
-      <a class="btn secondary" href="practice.html" style="width:100%; text-align:center; box-sizing:border-box; display:block;">Start free</a>
+<section>
+  <div class="container">
+    <div class="section-head">
+      <div><p class="eyebrow">Five skills, every company</p><h2 class="h2">Practice the whole interview loop.</h2></div>
+      <p class="lede">Each company has one case per skill, so you can drill your weak spot or run the full set before an onsite.</p>
     </div>
-    <div class="pricing-card premium-col">
-      <span class="pricing-badge">Best value</span>
-      <div class="pricing-col-head">Premium</div>
-      <div class="pricing-col-price">$150<span class="pricing-period">one-time</span></div>
-      <ul class="pricing-card-features">
-        <li><span>Live case interviews</span><span>Unlimited</span></li>
-        <li><span>Access to new cases &amp; interview updates</span><span class="pricing-check" aria-label="Included"></span></li>
-        <li><span>Score after each interview</span><span class="pricing-check" aria-label="Included"></span></li>
-        <li><span>Detailed feedback from the interviewer</span><span class="pricing-check" aria-label="Included"></span></li>
-        <li><span>History of past scores &amp; feedback</span><span class="pricing-check" aria-label="Included"></span></li>
-      </ul>
-      <button class="btn get-premium-btn" type="button" style="width:100%; box-sizing:border-box; display:block;"><span class="btn-shine">Get Premium</span></button>
-      <p class="pricing-error" style="display:none;"></p>
+    <div class="skills">
+      <div class="card skill"><span class="mono">01</span><h3 class="h3">Diagnosis</h3><p>Find the root cause behind a metric change.</p></div>
+      <div class="card skill"><span class="mono">02</span><h3 class="h3">Product sense</h3><p>Design a product for a specific user and problem.</p></div>
+      <div class="card skill"><span class="mono">03</span><h3 class="h3">Prioritization</h3><p>Decide what to build with limited capacity.</p></div>
+      <div class="card skill"><span class="mono">04</span><h3 class="h3">Metrics &amp; experiments</h3><p>Judge whether a launch or test really worked.</p></div>
+      <div class="card skill"><span class="mono">05</span><h3 class="h3">Strategy &amp; growth</h3><p>Make a market, pricing, or expansion call.</p></div>
     </div>
   </div>
-</div>
+</section>
 
-<div class="wrap">
-  <h2 class="section-title">Frequently asked questions</h2>
-  <div class="faq-list">
-    <details>
-      <summary>Is the AI feedback actually good enough to trust?</summary>
-      <p>Each case has its own hand-written rubric, not a generic one: your transcript is graded across 8 structured dimensions (5 for product-sense cases) with evidence cited from what you actually said, the same way a trained case interviewer would grade you.</p>
-    </details>
-    <details>
-      <summary>What companies do the cases model?</summary>
-      <p>Cases are modeled on the style and substance of real PM interviews at companies like Figma, Stripe, Notion, Anthropic, Mercado Libre, and more. They're original, fictional scenarios written for practice, not real confidential material, built to feel like the real thing.</p>
-    </details>
-    <details>
-      <summary>Do I actually need to talk out loud?</summary>
-      <p>Yes. Loudcase is voice-first on purpose. A real case interview is a live, spoken conversation with follow-ups and pushback, which is a different skill from silently outlining an answer on paper.</p>
-    </details>
-    <details>
-      <summary>What happens after my free interviews run out?</summary>
-      <p>You get 2 full scored interviews for free, with the same detailed feedback Premium gets. After that, Premium ($150 one-time) unlocks unlimited interviews and keeps the detailed feedback going instead of just a score.</p>
-    </details>
-    <details>
-      <summary>Can I retry a case if it doesn't go well?</summary>
-      <p>Yes, cases can be replayed as many times as you like. Performing differently on a repeat run is part of the practice.</p>
-    </details>
-    <details>
-      <summary>Is my interview data private?</summary>
-      <p>Your transcripts and scores are tied to your account only. They're never shared publicly or used to identify you elsewhere.</p>
-    </details>
+<section id="scorecard">
+  <div class="container">
+    <div class="section-head">
+      <div><p class="eyebrow">The scorecard</p><h2 class="h2">Feedback you can act on,<br><span style="white-space:nowrap">not a vibe check.</span></h2></div>
+      <p class="lede">Every interview is graded on 8 dimensions (5 for product sense), each with evidence quoted from what you actually said. Example from the Revolut case.</p>
+    </div>
+    <div class="window score-window">
+      <div class="window-bar"><span>Revolut · Diagnosis ·</span><span>Why are support tickets and response times spiking?</span><span>18 min</span></div>
+      <div class="score-body">
+        <div class="score-side">
+          <span class="eyebrow" style="margin:0">Total</span>
+          <div class="score-total">29<small> /40</small></div>
+          <p class="muted" style="margin:0;font-size:14px">Clear structure and a single recommendation. Lost points on sanity-checking the numbers.</p>
+          <span class="tag">Strongest: Problem structuring</span>
+          <span class="tag">Work on: Quantitative reasoning</span>
+        </div>
+        <div class="score-dims">
+          <div class="dim"><div><div class="dim-name">Problem structuring</div><div class="dim-why">Split demand from capacity before proposing anything.</div></div><div class="track"><div class="fill" style="width:80%"></div></div><span class="mono">4/5</span></div>
+          <div class="dim"><div><div class="dim-name">Clarifying questions</div><div class="dim-why">Asked early whether the spike was app-wide.</div></div><div class="track"><div class="fill" style="width:80%"></div></div><span class="mono">4/5</span></div>
+          <div class="dim"><div><div class="dim-name">Quantitative reasoning</div><div class="dim-why">Sized it, but didn't check if headcount explained the gap.</div></div><div class="track"><div class="fill" style="width:60%"></div></div><span class="mono">3/5</span></div>
+          <div class="dim"><div><div class="dim-name">Business sense</div><div class="dim-why">Tied the fix to churn risk, not just an SLA.</div></div><div class="track"><div class="fill" style="width:80%"></div></div><span class="mono">4/5</span></div>
+          <div class="dim"><div><div class="dim-name">Insight generation</div><div class="dim-why">Found the app update, didn't isolate the feature.</div></div><div class="track"><div class="fill" style="width:60%"></div></div><span class="mono">3/5</span></div>
+          <div class="dim"><div><div class="dim-name">Synthesis &amp; recommendation</div><div class="dim-why">One prioritized call instead of a list.</div></div><div class="track"><div class="fill" style="width:80%"></div></div><span class="mono">4/5</span></div>
+          <div class="dim"><div><div class="dim-name">Communication</div><div class="dim-why">"First demand, then capacity." Easy to follow.</div></div><div class="track"><div class="fill" style="width:80%"></div></div><span class="mono">4/5</span></div>
+          <div class="dim"><div><div class="dim-name">Composure</div><div class="dim-why">Took a moment to recover after the pushback.</div></div><div class="track"><div class="fill" style="width:60%"></div></div><span class="mono">3/5</span></div>
+        </div>
+      </div>
+    </div>
   </div>
-</div>
+</section>
 
-<div class="wrap">
-  <p class="hint" style="text-align:center; margin-top:16px;">
-    Case scenarios are original and fictional, written for interview
-    practice. Company names are used to reflect the style of real
-    interviews and do not imply affiliation with or endorsement by those
-    companies.
-  </p>
-</div>
+<section id="pricing">
+  <div class="container">
+    <div class="section-head">
+      <div><p class="eyebrow">Pricing</p><h2 class="h2">Start free. Pay once if it helps.</h2></div>
+      <p class="lede">Two full interviews with detailed feedback, free.<br>Premium is a single payment, not a subscription.</p>
+    </div>
+    <div class="plans">
+      <div class="card plan">
+        <div class="plan-head"><h3 class="h3">Free</h3></div>
+        <div class="plan-price">$0</div>
+        <ul>
+          <li>2 live case interviews</li>
+          <li>Score after each interview</li>
+          <li>Detailed feedback from the interviewer</li>
+          <li>Access to new cases</li>
+          <li class="no">History of past scores &amp; feedback</li>
+        </ul>
+        <a class="btn btn-secondary btn-block" href="practice.html">Start free</a>
+      </div>
+      <div class="card plan plan-premium">
+        <div class="plan-head"><h3 class="h3">Premium</h3></div>
+        <div class="plan-price">$150<small>one-time</small></div>
+        <ul>
+          <li>Unlimited live case interviews</li>
+          <li>Score after each interview</li>
+          <li>Detailed feedback from the interviewer</li>
+          <li>Access to new cases</li>
+          <li>History of past scores &amp; feedback</li>
+        </ul>
+        <button class="btn btn-primary btn-block get-premium-btn" type="button">Get Premium</button>
+        <p class="error-text pricing-error" style="display:none;"></p>
+      </div>
+    </div>
+  </div>
+</section>
 
-<script src="config.js?v=202611142235"></script>
-<script src="auth.js?v=202611142235"></script>
+<section id="faq">
+  <div class="container faq">
+    <div><p class="eyebrow">FAQ</p><h2 class="h2">Questions, answered.</h2></div>
+    <div>
+      <details open><summary>Is the AI feedback actually good enough to trust?</summary><p>Each case has its own hand-written rubric, not a generic one: your transcript is graded across 8 structured dimensions (5 for product-sense cases) with evidence cited from what you actually said, the same way a trained case interviewer would grade you.</p></details>
+      <details><summary>What companies do the cases model?</summary><p>Cases are modeled on the style and substance of real PM interviews at companies like Figma, Stripe, Notion, Anthropic, Mercado Libre, and more. They're original, fictional scenarios written for practice, not real confidential material.</p></details>
+      <details><summary>Do I actually need to talk out loud?</summary><p>Yes. Loudcase is voice-first on purpose. A real case interview is a live, spoken conversation with follow-ups and pushback, which is a different skill from silently outlining an answer on paper.</p></details>
+      <details><summary>What happens after my free interviews run out?</summary><p>You get 2 full scored interviews for free, with the same detailed feedback Premium gets. After that, Premium ($150 one-time) unlocks unlimited interviews and keeps the detailed feedback going.</p></details>
+      <details><summary>Can I retry a case if it doesn't go well?</summary><p>Yes, cases can be replayed as many times as you like. Performing differently on a repeat run is part of the practice.</p></details>
+      <details><summary>Is my interview data private?</summary><p>Your transcripts and scores are tied to your account only. They're never shared publicly or used to identify you elsewhere.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="container">
+    <div class="card final-box">
+      <div><h2 class="h2">Your next interview is a conversation.</h2><p class="lede" style="margin-top:10px">Practice it like one, starting today.</p></div>
+      <a class="btn btn-primary btn-lg" href="practice.html">Start a free case</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>© Loudcase</span>
+    <span>Case scenarios are original and fictional. Company names reflect the style of real interviews and don't imply affiliation.</span>
+  </div>
+</footer>
+
+<script src="config.js?v=202611291324"></script>
+<script src="auth.js?v=202611291324"></script>
 <script>
-  // Two "Get Premium" buttons exist (the desktop table's footer cell and
-  // the mobile card, only one of which is ever visible at a time -- see
-  // .pricing-table-wrap / .pricing-cards in styles.css), each followed by
-  // its own .pricing-error paragraph, so wire up whichever one was
-  // actually clicked rather than assuming a single element by id.
+  // "Get Premium": buying requires an account (payment is tied to it), so
+  // logged-out visitors go to login first and come straight back here.
   document.querySelectorAll(".get-premium-btn").forEach((btn) => {
     const errorMsg = btn.nextElementSibling;
     btn.addEventListener("click", async () => {
       errorMsg.style.display = "none";
-
-      // Buying Premium requires an account, so payment is tied to it.
-      // Not logged in -- send to login, then bounce straight back here.
       if (!localStorage.getItem("loudcase_token")) {
         window.location.href = "login.html?next=" + encodeURIComponent("index.html#pricing");
         return;
       }
-
+      btn.disabled = true;
       try {
+        const base = window.location.origin + window.location.pathname.replace(/index\.html$/, "");
         const res = await fetch(`${CONFIG.backendUrl}/billing/create-checkout-session`, {
           method: "POST",
           headers: { "Content-Type": "application/json", ...authHeader() },
-          body: JSON.stringify({
-            success_url: window.location.origin + window.location.pathname.replace(/index\.html$/, "") + "premium-success.html",
-            cancel_url: window.location.origin + window.location.pathname.replace(/index\.html$/, "") + "index.html#pricing",
-          }),
+          body: JSON.stringify({ success_url: base + "premium-success.html", cancel_url: base + "index.html#pricing" }),
         });
         if (res.status === 401) {
           window.location.href = "login.html?next=" + encodeURIComponent("index.html#pricing");
@@ -356,41 +377,18 @@
         if (!res.ok) {
           errorMsg.textContent = data.detail || "Something went wrong starting checkout.";
           errorMsg.style.display = "block";
+          btn.disabled = false;
           return;
         }
         window.open(data.url, "_blank", "noopener,noreferrer");
+        btn.disabled = false;
       } catch (err) {
-        errorMsg.textContent = `Request failed: ${err}`;
+        errorMsg.textContent = "Something went wrong. Refresh the page and try again.";
         errorMsg.style.display = "block";
+        btn.disabled = false;
       }
     });
   });
-</script>
-<script>
-  // Cursor-tracking spotlight for .btn (not .btn.secondary), matching
-  // pomelo.la's actual button hover effect (see styles.css for the full
-  // explanation -- their "duplicate text" DOM layer is same-color,
-  // same-position, and functionally invisible; this spotlight is the
-  // effect that's actually visible). Appends a .btn-spotlight overlay and
-  // keeps its --x/--y CSS vars updated on mousemove; safe to call more
-  // than once since already-enhanced elements are skipped.
-  function enhanceButtonSpotlight(btn) {
-    if (btn.dataset.spotlightEnhanced) return;
-    btn.dataset.spotlightEnhanced = "true";
-    const spot = document.createElement("span");
-    spot.className = "btn-spotlight";
-    spot.setAttribute("aria-hidden", "true");
-    btn.appendChild(spot);
-    btn.addEventListener("mousemove", (e) => {
-      const rect = btn.getBoundingClientRect();
-      spot.style.setProperty("--x", `${e.clientX - rect.left}px`);
-      spot.style.setProperty("--y", `${e.clientY - rect.top}px`);
-    });
-  }
-  function enhanceAllButtonSpotlights(root) {
-    (root || document).querySelectorAll(".btn:not(.secondary)").forEach(enhanceButtonSpotlight);
-  }
-  enhanceAllButtonSpotlights();
 </script>
 </body>
 </html>

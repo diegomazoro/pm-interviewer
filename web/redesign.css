@@ -1,0 +1,273 @@
+/* Loudcase redesign preview layer -- loaded AFTER styles.css.
+   Applies the proposed design system (DESIGN.md draft) to the existing
+   pages without changing their markup. */
+
+:root {
+  --bg: #0A0A0B;
+  --surface: #121214;
+  --surface-2: #1A1A1D;
+  --border: #26262A;
+  --border-strong: #34343A;
+  --text: #F4F4F5;
+  --text-muted: #9A9AA3;
+  --text-faint: #5C5C63;
+  --accent: #F29A2E;
+  --accent-hover: #F5A947;
+  --accent-text: #1A0E00;
+  --accent-gradient: #F29A2E; /* any leftover gradient use becomes flat */
+  --success: #3DD68C;
+  --error: #F2555A;
+  --radius: 14px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --display: "Geist", ui-sans-serif, sans-serif;
+  --sans: "Geist", ui-sans-serif, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+}
+
+/* ---- Base ---- */
+body {
+  font-family: var(--sans);
+  font-size: 15px;
+  background: var(--bg) !important;
+  animation: none !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, .section-title, .hero h1, .hero-split h1, .auth-visual-inner h2,
+.modal-card h2, .company-header h1, .app-body h3 {
+  font-family: var(--display) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.035em;
+}
+
+h1 { font-size: 44px; line-height: 1.08; }
+.hero-split h1 { font-size: 60px; line-height: 1.02; }
+.section-title { font-size: 36px; line-height: 1.1; }
+
+h3, h4, .t-h3 { font-family: var(--sans); font-weight: 500; letter-spacing: -0.01em; }
+
+a { color: var(--text); }
+
+/* Logo: flat accent, no gradient (CSS fill overrides the SVG attribute) */
+.brand svg [fill^="url"] { fill: var(--accent); }
+.brand svg text { font-family: var(--sans) !important; font-weight: 600; fill: var(--accent) !important; }
+
+/* ---- Nav ---- */
+/* z-index: backdrop-filter makes the nav its own stacking context, so the
+   open mobile menu inside it must sit above page content (e.g. .btn, which
+   is position: relative) -- otherwise buttons paint over the menu. */
+nav { z-index: 40; background: rgba(10, 10, 11, 0.85); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+#feedback-fab {
+  border-radius: var(--r-sm) !important;
+  border-color: var(--border) !important;
+  color: var(--text-muted) !important;
+  font-size: 13px !important;
+}
+#feedback-fab:hover { color: var(--text) !important; border-color: var(--border-strong) !important; }
+
+/* ---- Buttons: flat, rectangular, no shine ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 14px;
+  padding: 11px 18px;
+  border-radius: var(--r-sm) !important;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease !important;
+}
+.btn:hover { background: var(--accent-hover) !important; border-radius: var(--r-sm) !important; }
+.btn-shine {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: inherit !important;
+  animation: none !important;
+}
+.btn-spotlight { display: none !important; }
+.btn.secondary {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+}
+.btn.secondary:hover { border-color: var(--border-strong) !important; background: var(--surface-2) !important; }
+
+/* ---- Labels & badges: sentence case, small radius ---- */
+.badge, .premium-badge, .marquee-title, .score-badge-label, .call-live,
+.hero-split .hero-kicker {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+.badge {
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 8px;
+}
+.premium-badge {
+  background: transparent !important;
+  color: var(--accent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: var(--r-sm);
+  font-size: 11px;
+  padding: 2px 7px;
+}
+.hero-split .hero-kicker, .marquee-title {
+  font-family: var(--mono);
+  font-size: 12px !important;
+  font-weight: 500;
+  color: var(--text-muted) !important;
+}
+
+/* ---- Glows and gradients off ---- */
+.hero-visual-glow { display: none !important; }
+.auth-visual-panel { background: var(--surface) !important; animation: none !important; border-left: 1px solid var(--border); }
+.logo-marquee { -webkit-mask-image: none; mask-image: none; }
+
+/* ---- Landing pieces ---- */
+.step-number {
+  background: transparent !important;
+  color: var(--text-faint) !important;
+  font-family: var(--mono) !important;
+  font-weight: 500 !important;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm) !important;
+}
+.call-card, .mock-card, .feature, .sample-feedback-card, .pricing-card, .pricing-table-wrap,
+.case-card, .widget-box, .modal-card, .auth-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: none !important;
+}
+.call-orb { background: var(--accent) !important; }
+.call-live-dot { background: var(--accent) !important; }
+.score-badge-value, .sample-feedback-total-value, .mock-scorecard-score {
+  font-family: var(--mono) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em;
+}
+.call-card-title, .call-card-sub { font-family: var(--sans); }
+.call-waveform { justify-content: center; gap: 4px; }
+.call-waveform span { flex: 0 0 3px !important; background: var(--text) !important; opacity: 0.8 !important; border-radius: 2px; }
+.premium-col { border-color: var(--accent) !important; }
+
+/* ---- Filters / chips ---- */
+.filter-chip { border-radius: var(--r-sm); }
+.filter-chip.active { color: var(--accent-text); }
+
+/* ---- Case library ---- */
+.company-tile { border-radius: var(--radius); background: var(--surface); }
+.company-tile:hover, .company-tile:focus-visible { box-shadow: none; transform: none; border-color: var(--border-strong); }
+.company-tile-cta {
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.company-tile-cta span { color: var(--accent); }
+.company-tile:hover .company-tile-cta, .company-tile:focus-visible .company-tile-cta { background: none; color: var(--text); }
+.company-case { background: var(--surface) !important; border: 1px solid var(--border); border-radius: var(--radius); }
+.company-case-text h3 { font-family: var(--sans); font-weight: 500; }
+.case-icon { font-family: var(--sans) !important; border-radius: var(--r-md) !important; }
+
+/* ---- Auth ---- */
+.auth-tabs { border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--border); }
+.auth-tab { border-radius: var(--r-sm); font-family: var(--sans); }
+.auth-tab.active { background: var(--surface); box-shadow: none; border: 1px solid var(--border); }
+.input-icon-wrap input, input[type="email"], input[type="password"], input[type="text"], textarea {
+  border-radius: var(--r-sm) !important;
+  background: var(--bg) !important;
+  border: 1px solid var(--border) !important;
+  font-family: var(--sans) !important;
+}
+input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent) !important;
+}
+.auth-form-inner .hint a, .auth-form-inner a { color: var(--text-muted); }
+
+/* ---- Session / scorecard ---- */
+pre.scorecard { font-family: var(--mono) !important; font-size: 13px; background: var(--bg) !important; border: 1px solid var(--border); border-radius: var(--r-md); }
+.rendered-feedback h1, .rendered-feedback h2, .rendered-feedback h3 { font-family: var(--display) !important; font-weight: 600 !important; letter-spacing: -0.02em; }
+.back-link { font-size: 13px; }
+.modal-close { border-radius: var(--r-sm); }
+
+/* ---- Page titles sized for the serif ---- */
+.auth-form-inner h1 { font-size: 30px; line-height: 1.1; }
+.session-header h1 { font-size: 32px; line-height: 1.1; margin-bottom: 8px; }
+.notes-title { font-family: var(--sans); font-weight: 500; font-size: 15px; }
+.notes-box textarea { border-radius: var(--radius) !important; background: var(--surface) !important; }
+
+/* History: scores read as data */
+#history-list .case-card h3 { font-family: var(--mono); font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* ---- Pricing table ---- */
+.pricing-check { filter: saturate(0.9); }
+
+/* Raycast-style window edge: a faint top highlight on raised surfaces */
+.company-tile, .company-case, .case-card, .call-card, .mock-card, .pricing-table-wrap,
+.sample-feedback-card, .modal-card, .widget-box {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Phones: page titles 20% smaller (44px -> 35px) -- "Choose a company"
+   and the company name on each company page. */
+@media (max-width: 600px) {
+  .wrap-wide > h1, .company-header h1 { font-size: 35px; }
+}
+
+/* ---- Mobile menu (burger) in the new style ----
+   Overrides styles.css; !important only where the markup has inline styles. */
+@media (max-width: 760px) {
+  /* Burger: square bordered button, two lines that cross into an X. */
+  .nav-burger { width: 40px; height: 40px; gap: 5px; align-items: center; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+  .nav-burger span { width: 16px; height: 1.5px; background: var(--text); }
+  .nav-burger span:nth-child(2) { display: none; }
+  .nav-burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(3.25px) rotate(45deg); }
+  .nav-burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-3.25px) rotate(-45deg); }
+
+  /* Panel */
+  .nav-menu { background: var(--bg); padding: 8px 24px 32px; gap: 0; }
+
+  /* Links: big full-width rows with an arrow; current page in white. */
+  .nav-links { width: 100%; gap: 0; }
+  .nav-links > * {
+    display: flex !important; justify-content: space-between; align-items: center; width: 100%;
+    padding: 18px 0; border-bottom: 1px solid var(--border);
+    font: 600 22px/1.2 var(--sans) !important; letter-spacing: -0.02em;
+    color: var(--text-muted) !important; text-decoration: none !important;
+  }
+  .nav-links > *::after { content: "\2192"; font: 400 18px var(--sans); color: var(--text-faint); }
+  .nav-links > [style*="underline"] { color: var(--text) !important; }
+  .nav-links > [style*="underline"]::after { color: var(--accent); }
+
+  /* Account card pinned to the bottom. */
+  .nav-links + .nav-actions { border-top: 1px solid var(--border); padding-top: 16px; }
+  .nav-actions {
+    margin-top: auto; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  }
+  #nav-email {
+    grid-column: 1 / -1; order: -1; display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 14px; margin-bottom: 4px; border-bottom: 1px solid var(--border);
+    font-size: 14px !important; color: var(--text) !important;
+  }
+  #feedback-fab, #logout-link {
+    display: inline-flex !important; align-items: center; justify-content: center; width: 100%; height: 42px;
+    padding: 0 !important; border-radius: var(--r-sm) !important; font: 500 14px var(--sans) !important;
+    background: var(--surface-2) !important; border: 1px solid var(--border) !important; color: var(--text) !important;
+  }
+}
