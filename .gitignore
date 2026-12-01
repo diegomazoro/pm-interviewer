@@ -4,3 +4,4 @@ agent/__pycache__/
 .DS_Store
 agent/sessions/*.json
 agent/sessions/*.scorecard.txt
+.gstack/
