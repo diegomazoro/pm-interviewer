@@ -54,6 +54,12 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
 .logos span { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 500; color: var(--text-muted); }
 .logos img { width: 18px; height: 18px; opacity: .8; }
 
+/* Hiring cards: reuses .company-tile (practice.html's case-library cards)
+   so these look like the same kind of object, just linking out instead of
+   to a case list. */
+.hiring-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 640px; }
+.hiring-count { color: var(--text-muted); }
+
 /* Call */
 .call-grid { display: grid; grid-template-columns: 400px 1fr; gap: 80px; align-items: center; }
 .phone { width: 330px; height: 670px; border-radius: 46px; padding: 11px; background: #000; border: 1px solid var(--border-strong); box-shadow: 0 40px 80px rgba(0,0,0,.5); margin: 0 auto; }
@@ -134,7 +140,7 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
 }
 @media (max-width: 600px) {
   section { padding: 72px 0; }
-  .plans { grid-template-columns: 1fr; }
+  .plans, .hiring-grid { grid-template-columns: 1fr; }
   /* Skills: same horizontal swipe as the context photos. */
   .skills { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -24px; padding: 0 24px; scroll-padding: 0 24px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .skills::-webkit-scrollbar { display: none; }
@@ -200,6 +206,31 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
         <span><img src="assets/company-icons/meta.svg" alt="">Meta</span>
         <span><img src="assets/company-icons/netflix.svg" alt="">Netflix</span>
         <span class="dim-text">+6 more</span>
+      </div>
+    </div>
+    <div style="margin-top:40px">
+      <p class="eyebrow">Hiring PMs right now</p>
+      <div class="hiring-grid">
+        <a class="company-tile" href="https://www.anthropic.com/careers/jobs?team=4002057008" target="_blank" rel="noopener noreferrer">
+          <div class="company-tile-head">
+            <span class="company-logo" aria-hidden="true"><img src="assets/company-icons/anthropic.svg" alt=""></span>
+            <div><h3>Anthropic</h3><p>Open Product Management roles</p></div>
+          </div>
+          <div class="company-tile-foot">
+            <span class="hiring-count" data-source="greenhouse" data-org="anthropic" data-dept-id="4002057008">Loading roles…</span>
+            <span class="company-tile-cta">View roles <span aria-hidden="true">&rarr;</span></span>
+          </div>
+        </a>
+        <a class="company-tile" href="https://openai.com/careers/search/?c=db3c67d7-3646-4555-925b-40f30ab09f28" target="_blank" rel="noopener noreferrer">
+          <div class="company-tile-head">
+            <span class="company-logo" aria-hidden="true"><img src="assets/company-icons/openai.svg" alt=""></span>
+            <div><h3>OpenAI</h3><p>Open Product Management roles</p></div>
+          </div>
+          <div class="company-tile-foot">
+            <span class="hiring-count" data-source="ashby" data-org="openai" data-team="Product Management">Loading roles…</span>
+            <span class="company-tile-cta">View roles <span aria-hidden="true">&rarr;</span></span>
+          </div>
+        </a>
       </div>
     </div>
   </div>
@@ -388,6 +419,39 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
         btn.disabled = false;
       }
     });
+  });
+</script>
+<script>
+  // "Hiring PMs right now" cards: live counts straight from each company's
+  // own public job-board API (both CORS-open, no backend needed) rather
+  // than a hardcoded number, which would silently go stale as roles open
+  // and close. Falls back to a plain label if a fetch fails for any
+  // reason, instead of showing a wrong or frozen count.
+  document.querySelectorAll(".hiring-count").forEach(async (el) => {
+    try {
+      let count;
+      if (el.dataset.source === "greenhouse") {
+        // The plain /jobs endpoint omits the `departments` field entirely
+        // unless you pass content=true -- but that also inlines every
+        // job's full HTML description (~9MB for Anthropic's board). The
+        // dedicated /departments endpoint groups jobs by department at a
+        // fraction of that size, without needing the descriptions at all.
+        const res = await fetch(`https://boards-api.greenhouse.io/v1/boards/${el.dataset.org}/departments`);
+        if (!res.ok) throw new Error(`Greenhouse ${res.status}`);
+        const data = await res.json();
+        const deptId = Number(el.dataset.deptId);
+        const dept = data.departments.find((d) => d.id === deptId);
+        count = dept ? dept.jobs.length : 0;
+      } else if (el.dataset.source === "ashby") {
+        const res = await fetch(`https://api.ashbyhq.com/posting-api/job-board/${el.dataset.org}`);
+        if (!res.ok) throw new Error(`Ashby ${res.status}`);
+        const data = await res.json();
+        count = data.jobs.filter((j) => j.team === el.dataset.team).length;
+      }
+      el.textContent = `${count} open role${count === 1 ? "" : "s"}`;
+    } catch (err) {
+      el.textContent = "Open roles";
+    }
   });
 </script>
 </body>
