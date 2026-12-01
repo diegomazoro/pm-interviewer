@@ -78,6 +78,8 @@ function wireAccountNav() {
 // belongs to (so another account logging in on the same browser never
 // inherits it), so the badge appears instantly on load; /billing/status
 // then confirms or corrects it.
+const PLAN_BADGE_NAMES = { pro: "Pro", premium: "Premium" };
+
 function wirePremiumBadge(emailEl) {
   const email = currentUserEmail();
   if (!email) return;
@@ -88,23 +90,32 @@ function wirePremiumBadge(emailEl) {
   badge.hidden = true;
   emailEl.appendChild(badge);
 
-  const show = (isPremium) => {
-    badge.hidden = !isPremium;
+  // Caches which plan (not just a yes/no) so a returning Pro user doesn't
+  // flash "Premium" (the old default) before the /billing/status fetch
+  // below resolves and corrects it.
+  const show = (plan) => {
+    badge.hidden = !plan;
+    if (plan) badge.textContent = PLAN_BADGE_NAMES[plan] || "Premium";
     try {
-      if (isPremium) localStorage.setItem("loudcase_premium_email", email);
-      else localStorage.removeItem("loudcase_premium_email");
+      if (plan) localStorage.setItem("loudcase_plan_email", `${email}:${plan}`);
+      else localStorage.removeItem("loudcase_plan_email");
     } catch (_) {}
   };
 
   try {
-    if (localStorage.getItem("loudcase_premium_email") === email) badge.hidden = false;
+    const cached = localStorage.getItem("loudcase_plan_email") || "";
+    const [cachedEmail, cachedPlan] = cached.split(":");
+    if (cachedEmail === email && cachedPlan) {
+      badge.textContent = PLAN_BADGE_NAMES[cachedPlan] || "Premium";
+      badge.hidden = false;
+    }
   } catch (_) {}
 
   if (typeof CONFIG === "undefined") return;
   fetch(`${CONFIG.backendUrl}/billing/status`, { headers: authHeader() })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
-      if (data) show(Boolean(data.is_premium));
+      if (data) show(data.is_premium ? data.plan : null);
     })
     .catch(() => {});
 }

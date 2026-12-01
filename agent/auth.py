@@ -107,6 +107,17 @@ def init_db() -> None:
         # actual purchase date, so leaving it NULL ("--" in the admin
         # dashboard) is more honest than guessing "today".
         conn.execute("ALTER TABLE users ADD COLUMN premium_since INTEGER")
+    if "premium_plan" not in existing_cols:
+        # Which paid plan ("pro" or "premium") is currently active -- shown
+        # in the account badge and admin dashboard. NULL for free users.
+        conn.execute("ALTER TABLE users ADD COLUMN premium_plan TEXT")
+    if "premium_expires_at" not in existing_cols:
+        # Unlike the old single lifetime Premium plan, both current paid
+        # plans (Pro: 1 month, Premium: 6 months) are time-boxed -- this is
+        # the unix timestamp access ends at. is_premium alone is no longer
+        # enough to know if someone has active access; see
+        # get_billing_status(), which is the one place that decides that.
+        conn.execute("ALTER TABLE users ADD COLUMN premium_expires_at INTEGER")
 
     # One row per scored interview (i.e. one row per successful /evaluate
     # call), regardless of plan -- this is both the free-tier usage counter
@@ -344,36 +355,59 @@ def user_from_bearer_header(authorization: Optional[str]) -> dict:
 def get_billing_status(user_id: int) -> dict:
     conn = _get_conn()
     row = conn.execute(
-        "SELECT is_premium, interviews_used FROM users WHERE id = ?", (user_id,)
+        "SELECT is_premium, interviews_used, premium_plan, premium_expires_at FROM users WHERE id = ?",
+        (user_id,),
     ).fetchone()
     conn.close()
     if row is None:
         raise AuthError("User not found.")
+    # Both paid plans (Pro, Premium) are time-boxed now, unlike the old
+    # single lifetime Premium -- is_premium on its own no longer means
+    # "has access forever", so active status is decided here, every call,
+    # by comparing premium_expires_at to now. A lapsed row still has
+    # is_premium = 1 in the database (we don't flip it back on expiry,
+    # there's no cron for that) -- this is the one place that applies the
+    # expiry check, so every caller sees the same, current answer.
+    expires_at = row["premium_expires_at"]
+    is_active = bool(row["is_premium"]) and (expires_at is None or expires_at > int(time.time()))
     return {
-        "is_premium": bool(row["is_premium"]),
+        "is_premium": is_active,
+        "plan": row["premium_plan"] if is_active else None,
+        "premium_expires_at": expires_at if is_active else None,
         "interviews_used": row["interviews_used"],
         "free_limit": FREE_INTERVIEW_LIMIT,
     }
 
 
-def set_premium(user_id: int) -> None:
+def set_premium(user_id: int, plan: str, duration_days: int) -> None:
+    # Each purchase resets the expiry to "duration_days from now" rather
+    # than stacking onto whatever time was left -- simplest rule, and the
+    # one a customer would expect ("buy Premium, get 6 months from today").
     # COALESCE keeps the original premium_since if this fires more than
-    # once for the same user (e.g. a duplicate Stripe webhook delivery)
-    # instead of bumping it to "now" on every retry.
+    # once for the same user (e.g. a duplicate Stripe webhook delivery, or
+    # an upgrade from Pro to Premium) instead of bumping it to "now".
+    now = int(time.time())
     conn = _get_conn()
     conn.execute(
-        "UPDATE users SET is_premium = 1, premium_since = COALESCE(premium_since, ?) WHERE id = ?",
-        (int(time.time()), user_id),
+        "UPDATE users SET is_premium = 1, premium_plan = ?, "
+        "premium_expires_at = ?, premium_since = COALESCE(premium_since, ?) WHERE id = ?",
+        (plan, now + duration_days * 86400, now, user_id),
     )
     conn.commit()
     conn.close()
 
 
-def set_premium_by_email(email: str) -> None:
+def set_premium_by_email(email: str, plan: str = "premium", duration_days: int = 180) -> None:
+    """Manual recovery tool (see /admin/set-premium) -- defaults to the
+    longer Premium plan/duration since this is normally used to restore
+    access after some kind of data loss, where giving the benefit of the
+    doubt is the safer failure mode."""
+    now = int(time.time())
     conn = _get_conn()
     cursor = conn.execute(
-        "UPDATE users SET is_premium = 1, premium_since = COALESCE(premium_since, ?) WHERE email = ?",
-        (int(time.time()), _normalize_email(email)),
+        "UPDATE users SET is_premium = 1, premium_plan = ?, "
+        "premium_expires_at = ?, premium_since = COALESCE(premium_since, ?) WHERE email = ?",
+        (plan, now + duration_days * 86400, now, _normalize_email(email)),
     )
     conn.commit()
     conn.close()

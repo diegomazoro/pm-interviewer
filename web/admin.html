@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=202611291338">
-<link rel="stylesheet" href="redesign.css?v=202611291338">
+<link rel="stylesheet" href="styles.css?v=202612012344">
+<link rel="stylesheet" href="redesign.css?v=202612012344">
 </head>
 <body>
 <nav>
@@ -54,7 +54,7 @@
     <div class="pricing-table-wrap" style="margin-bottom:40px;">
       <table class="admin-table" id="paying-table">
         <thead>
-          <tr><th>Email</th><th>Interviews used</th><th>Premium since</th></tr>
+          <tr><th>Email</th><th>Plan</th><th>Interviews used</th><th>Since</th><th>Expires</th></tr>
         </thead>
         <tbody id="paying-body"></tbody>
       </table>
@@ -74,7 +74,7 @@
   </div>
 </div>
 
-<script src="config.js?v=202611291338"></script>
+<script src="config.js?v=202612012344"></script>
 <script>
   const gate = document.getElementById("gate");
   const dashboard = document.getElementById("dashboard");
@@ -107,30 +107,37 @@
     return res.json();
   }
 
+  const PLAN_LABELS = { pro: "Pro", premium: "Premium" };
+
   function renderUsers(users) {
     usersCount.textContent = `${users.length} registered user${users.length === 1 ? "" : "s"}`;
     usersBody.innerHTML = users.length
       ? users.map((u) => `
           <tr>
             <td style="text-align:left;">${u.email}</td>
-            <td>${u.is_premium ? "Premium" : "Free"}</td>
+            <td>${u.plan_active ? (PLAN_LABELS[u.premium_plan] || "Premium") : "Free"}</td>
             <td>${u.interviews_used}</td>
             <td>${fmtDate(u.created_at)}</td>
           </tr>
         `).join("")
       : `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No users yet.</td></tr>`;
 
-    const payingUsers = users.filter((u) => u.is_premium);
+    // plan_active (not the raw is_premium flag) excludes anyone whose Pro
+    // or Premium window has already lapsed -- see admin_list_users() in
+    // server.py, which recomputes this the same way /billing/status does.
+    const payingUsers = users.filter((u) => u.plan_active);
     payingCount.textContent = `${payingUsers.length} paying user${payingUsers.length === 1 ? "" : "s"}`;
     payingBody.innerHTML = payingUsers.length
       ? payingUsers.map((u) => `
           <tr>
             <td style="text-align:left;">${u.email}</td>
+            <td>${PLAN_LABELS[u.premium_plan] || "Premium"}</td>
             <td>${u.interviews_used}</td>
             <td>${fmtDate(u.premium_since)}</td>
+            <td>${fmtDate(u.premium_expires_at)}</td>
           </tr>
         `).join("")
-      : `<tr><td colspan="3" style="text-align:center; color:var(--text-muted);">No paying users yet.</td></tr>`;
+      : `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No paying users yet.</td></tr>`;
   }
 
   function renderHistory(entries) {

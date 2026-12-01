@@ -707,7 +707,7 @@ def evaluate(req: EvaluateRequest, user: dict = Depends(require_user)):
             )
         else:
             message = (
-                "You used all your free interviews. Upgrade to Premium for unlimited "
+                "You used all your free interviews. Upgrade to Pro or Premium for unlimited "
                 "interviews with detailed feedback."
             )
         raise HTTPException(
@@ -841,14 +841,17 @@ def session_status(case_id: str = Query(...), session_id: str = Query(...)):
 # ---- Billing (Stripe) ----
 
 class CreateCheckoutRequest(BaseModel):
+    plan: str
     success_url: str
     cancel_url: str
 
 
 @app.post("/billing/create-checkout-session")
 def create_checkout_session(req: CreateCheckoutRequest, user: dict = Depends(require_user)):
+    if req.plan not in billing.PLANS:
+        raise HTTPException(status_code=400, detail=f"Unknown plan: {req.plan!r}")
     try:
-        url = billing.create_checkout_session(user["id"], user["email"], req.success_url, req.cancel_url)
+        url = billing.create_checkout_session(user["id"], user["email"], req.plan, req.success_url, req.cancel_url)
     except billing.BillingError as exc:
         raise HTTPException(status_code=500, detail=str(exc))
     return {"url": url}
@@ -866,9 +869,11 @@ async def stripe_webhook(request: Request):
 
     if event["type"] == "checkout.session.completed":
         user_id = billing.user_id_from_checkout_event(event)
+        plan = billing.plan_from_checkout_event(event)
         if user_id:
-            auth.set_premium(user_id)
-            logger.info("billing: marked user_id=%s as premium", user_id)
+            duration_days = billing.PLANS[plan]["duration_days"]
+            auth.set_premium(user_id, plan, duration_days)
+            logger.info("billing: granted user_id=%s plan=%s for %s days", user_id, plan, duration_days)
         else:
             logger.error("billing: checkout.session.completed with no user id in event: %r", event)
 
@@ -937,11 +942,22 @@ def submit_feedback(req: FeedbackRequest, user: dict = Depends(require_user)):
 def admin_list_users(_: None = Depends(require_admin)):
     conn = auth._get_conn()
     rows = conn.execute(
-        "SELECT id, email, is_premium, interviews_used, created_at, premium_since "
-        "FROM users ORDER BY created_at DESC"
+        "SELECT id, email, is_premium, interviews_used, created_at, premium_since, "
+        "premium_plan, premium_expires_at FROM users ORDER BY created_at DESC"
     ).fetchall()
     conn.close()
-    return {"users": [dict(r) for r in rows]}
+    now = int(time.time())
+    users = []
+    for r in rows:
+        u = dict(r)
+        # This raw query bypasses get_billing_status()'s expiry check, so
+        # it's reapplied here -- is_premium alone (the raw DB flag) doesn't
+        # tell you whether a Pro/Premium plan has actually lapsed.
+        u["plan_active"] = bool(u["is_premium"]) and (
+            u["premium_expires_at"] is None or u["premium_expires_at"] > now
+        )
+        users.append(u)
+    return {"users": users}
 
 
 @app.get("/admin/interview-history")
@@ -963,19 +979,24 @@ def admin_feedback(_: None = Depends(require_admin)):
 
 class AdminSetPremiumRequest(BaseModel):
     email: str
+    plan: str = "premium"
 
 
 @app.post("/admin/set-premium")
 def admin_set_premium(req: AdminSetPremiumRequest, _: None = Depends(require_admin)):
     """Manual recovery tool: if users.db ever gets reset out from under a
     paying customer (e.g. a redeploy on a host with no persistent volume for
-    DATA_DIR wiping the database), this re-grants Premium by email without
-    needing a fresh Stripe charge."""
+    DATA_DIR wiping the database), this re-grants access by email without
+    needing a fresh Stripe charge. Defaults to the Premium plan/duration --
+    the safer assumption when restoring access after data loss, since we
+    don't know which plan they'd actually paid for."""
+    if req.plan not in billing.PLANS:
+        raise HTTPException(status_code=400, detail=f"Unknown plan: {req.plan!r}")
     try:
-        auth.set_premium_by_email(req.email)
+        auth.set_premium_by_email(req.email, req.plan, billing.PLANS[req.plan]["duration_days"])
     except auth.AuthError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
-    return {"email": req.email, "is_premium": True}
+    return {"email": req.email, "plan": req.plan}
 
 
 @app.get("/health")

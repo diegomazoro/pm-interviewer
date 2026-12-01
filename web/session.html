@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lc.css?v=202611291338">
+<link rel="stylesheet" href="lc.css?v=202612012344">
 <style>
 .page { padding-top: 32px; padding-bottom: 80px; }
 .back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
@@ -122,9 +122,9 @@
   </div>
 </div>
 
-<script src="config.js?v=202611291338"></script>
-<script src="catalog.js?v=202611291338"></script>
-<script src="auth.js?v=202611291338"></script>
+<script src="config.js?v=202612012344"></script>
+<script src="catalog.js?v=202612012344"></script>
+<script src="auth.js?v=202612012344"></script>
 <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async></script>
 <script>
   if (!requireLogin()) {
@@ -238,9 +238,11 @@
       }
     }
 
-    // Same checkout flow as the "Get Premium" button on index.html --
-    // creates a real Stripe Checkout session server-side and opens it in a
-    // new tab.
+    // Same checkout flow as the pricing table on index.html -- creates a
+    // real Stripe Checkout session server-side and opens it in a new tab.
+    // This modal only has room for one CTA (not a plan picker), so it
+    // defaults to Premium, same as the shortcut button on history.html;
+    // anyone who wants Pro instead can go to index.html#pricing.
     async function startCheckout() {
       const btn = document.getElementById("modal-get-premium-btn");
       const errorEl = document.getElementById("modal-premium-error");
@@ -251,6 +253,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json", ...authHeader() },
           body: JSON.stringify({
+            plan: "premium",
             success_url: window.location.origin + window.location.pathname.replace(/session\.html$/, "") + "premium-success.html",
             cancel_url: window.location.href,
           }),
@@ -379,6 +382,6 @@
     pollSessionStatus();
   }
 </script>
-<script src="feedback.js?v=202611291338"></script>
+<script src="feedback.js?v=202612012344"></script>
 </body>
 </html>

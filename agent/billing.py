@@ -1,5 +1,5 @@
 """
-Stripe integration for the one-time $150 Premium upgrade.
+Stripe integration for the Pro and Premium upgrades.
 
 Uses Stripe Checkout (Stripe's own hosted payment page) rather than
 collecting card details ourselves -- this backend never sees or touches
@@ -21,7 +21,26 @@ import os
 
 import stripe
 
-PREMIUM_PRICE_USD_CENTS = 15000  # $150.00, one-time
+# Single source of truth for both paid plans -- server.py's webhook
+# handler reads duration_days from here (via PLANS[plan]) to know how
+# long to grant access for, so adding/changing a plan only means editing
+# this dict, not touching the webhook logic too.
+PLANS = {
+    "pro": {
+        "price_usd_cents": 7900,  # $79.00, one-time
+        "duration_days": 30,
+        "name": "Loudcase Pro",
+        "description": "Unlimited live case interviews, detailed feedback, and full score "
+                        "history for 1 month.",
+    },
+    "premium": {
+        "price_usd_cents": 19900,  # $199.00, one-time
+        "duration_days": 180,
+        "name": "Loudcase Premium",
+        "description": "Unlimited live case interviews, detailed feedback, and full score "
+                        "history for 6 months.",
+    },
+}
 
 
 class BillingError(Exception):
@@ -35,11 +54,16 @@ def _get_secret_key() -> str:
     return key
 
 
-def create_checkout_session(user_id: int, email: str, success_url: str, cancel_url: str) -> str:
-    """Creates a Stripe Checkout Session for the one-time Premium purchase
-    and returns its hosted URL, which the browser should redirect to.
-    `client_reference_id` carries our user id through to the webhook, so
-    we know which account to mark Premium once payment completes."""
+def create_checkout_session(user_id: int, email: str, plan: str, success_url: str, cancel_url: str) -> str:
+    """Creates a Stripe Checkout Session for the given plan ("pro" or
+    "premium") and returns its hosted URL, which the browser should
+    redirect to. `client_reference_id` carries our user id through to the
+    webhook, and `metadata.plan` carries which plan was bought, so we know
+    which account to grant access to and for how long once payment
+    completes."""
+    if plan not in PLANS:
+        raise BillingError(f"Unknown plan: {plan!r}")
+    plan_info = PLANS[plan]
     stripe.api_key = _get_secret_key()
     try:
         session = stripe.checkout.Session.create(
@@ -50,11 +74,10 @@ def create_checkout_session(user_id: int, email: str, success_url: str, cancel_u
                 {
                     "price_data": {
                         "currency": "usd",
-                        "unit_amount": PREMIUM_PRICE_USD_CENTS,
+                        "unit_amount": plan_info["price_usd_cents"],
                         "product_data": {
-                            "name": "Loudcase Premium",
-                            "description": "Unlimited live case interviews, detailed feedback, "
-                                            "and full score history -- lifetime access, one-time payment.",
+                            "name": plan_info["name"],
+                            "description": plan_info["description"],
                         },
                     },
                     "quantity": 1,
@@ -62,7 +85,7 @@ def create_checkout_session(user_id: int, email: str, success_url: str, cancel_u
             ],
             success_url=success_url,
             cancel_url=cancel_url,
-            metadata={"user_id": str(user_id), "email": email},
+            metadata={"user_id": str(user_id), "email": email, "plan": plan},
         )
     except stripe.error.StripeError as exc:
         raise BillingError(f"Stripe error: {exc.user_message or str(exc)}")
@@ -104,3 +127,13 @@ def user_id_from_checkout_event(event: dict) -> "int | None":
     obj = event.get("data", {}).get("object", {})
     ref = obj.get("client_reference_id") or obj.get("metadata", {}).get("user_id")
     return int(ref) if ref else None
+
+
+def plan_from_checkout_event(event: dict) -> str:
+    """Pulls which plan was purchased back out of a checkout.session.completed
+    event. Falls back to "premium" (the longer, more conservative plan) for
+    a session created before this field existed, rather than erroring --
+    that should never happen for a new purchase, only if a stale/replayed
+    webhook event is somehow redelivered."""
+    obj = event.get("data", {}).get("object", {})
+    return obj.get("metadata", {}).get("plan", "premium")

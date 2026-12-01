@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lc.css?v=202611291338">
+<link rel="stylesheet" href="lc.css?v=202612012344">
 <style>
 /* Hero: full-bleed documentary video */
 .hero { position: relative; min-height: min(86vh, 820px); display: flex; align-items: flex-end; border-bottom: 1px solid var(--border); overflow: hidden; }
@@ -54,11 +54,28 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
 .logos span { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 500; color: var(--text-muted); }
 .logos img { width: 18px; height: 18px; opacity: .8; }
 
-/* Hiring cards: reuses .company-tile (practice.html's case-library cards)
-   so these look like the same kind of object, just linking out instead of
-   to a case list. */
-.hiring-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 640px; }
-.hiring-count { color: var(--text-muted); }
+/* Hiring cards: a compact single-row chip (icon, name, live count, CTA)
+   rather than a full .company-tile -- the two-line head/foot card read as
+   too big for what's a small, secondary bit of info. */
+.hiring-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+/* flex-basis math: with a 12px gap, 4 equal columns need each tile at
+   25% minus 3/4 of the gap (12px * 3 gaps / 4 tiles) -- keeps exactly 4
+   per row regardless of the container's actual width, instead of a fixed
+   px width that happened to fit 3 (or some other count) at this
+   particular container size. */
+.hiring-tile { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 1 calc(25% - 9px); padding: 10px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--edge); color: var(--text); transition: border-color .15s ease; }
+.hiring-tile:hover { border-color: var(--border-strong); }
+.hiring-tile-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hiring-tile-right { display: flex; align-items: center; flex-shrink: 0; }
+.hiring-tile .company-logo, .hiring-tile .case-icon { width: 28px; height: 28px; border-radius: var(--r-sm); font-size: 13px; flex-shrink: 0; }
+.hiring-tile .company-logo img { width: 14px; height: 14px; }
+.hiring-tile-name { font: 500 14px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hiring-count, .hiring-count-static { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+.hiring-arrow { margin-left: 8px; color: var(--accent); }
+/* "Show more" only exists as a mobile affordance (see the 600px media
+   query) -- desktop and tablet already show every card in a compact grid,
+   nothing to collapse. */
+#hiring-show-more { display: none; }
 
 /* Call */
 .call-grid { display: grid; grid-template-columns: 400px 1fr; gap: 80px; align-items: center; }
@@ -106,7 +123,7 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
 .dim .mono { text-align: right; font-size: 13px; color: var(--text-muted); }
 
 /* Pricing */
-.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 880px; }
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 980px; }
 .plan { padding: 28px; display: flex; flex-direction: column; gap: 22px; }
 .plan-premium { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
 .plan-head { display: flex; justify-content: space-between; align-items: center; }
@@ -137,10 +154,23 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
   .section-head, .call-grid, .faq, .score-body { grid-template-columns: 1fr; }
   .score-side { border-right: none; border-bottom: 1px solid var(--border); }
   .skills { grid-template-columns: 1fr 1fr; }
+  .plans { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+  /* 4 per row gets cramped before the 600px breakpoint (where it goes
+     full-width) kicks in -- 2 per row in between. */
+  .hiring-tile { flex: 0 1 calc(50% - 6px); }
 }
 @media (max-width: 600px) {
   section { padding: 72px 0; }
-  .plans, .hiring-grid { grid-template-columns: 1fr; }
+  .plans { grid-template-columns: 1fr; }
+  .hiring-tile { width: 100%; justify-content: space-between; }
+  /* Collapsed to the first 4 cards by default on mobile -- 11 full-width
+     stacked cards is a lot of scrolling before reaching "How it works".
+     #hiring-show-more (hidden by default; see the base rule above) reveals
+     the rest. .hiring-grid.expanded (added by the click handler below)
+     un-hides everything and the button removes itself. */
+  .hiring-grid .hiring-tile:nth-child(n+5) { display: none; }
+  .hiring-grid.expanded .hiring-tile:nth-child(n+5) { display: flex; }
+  #hiring-show-more { display: inline-flex; margin-top: 4px; }
   /* Skills: same horizontal swipe as the context photos. */
   .skills { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -24px; padding: 0 24px; scroll-padding: 0 24px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .skills::-webkit-scrollbar { display: none; }
@@ -211,27 +241,103 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
     <div style="margin-top:40px">
       <p class="eyebrow">Hiring PMs right now</p>
       <div class="hiring-grid">
-        <a class="company-tile" href="https://www.anthropic.com/careers/jobs?team=4002057008" target="_blank" rel="noopener noreferrer">
-          <div class="company-tile-head">
+        <a class="hiring-tile" href="https://www.anthropic.com/careers/jobs?team=4002057008" target="_blank" rel="noopener noreferrer">
+                    <span class="hiring-tile-left">
             <span class="company-logo" aria-hidden="true"><img src="assets/company-icons/anthropic.svg" alt=""></span>
-            <div><h3>Anthropic</h3><p>Open Product Management roles</p></div>
-          </div>
-          <div class="company-tile-foot">
-            <span class="hiring-count" data-source="greenhouse" data-org="anthropic" data-dept-id="4002057008">Loading roles…</span>
-            <span class="company-tile-cta">View roles <span aria-hidden="true">&rarr;</span></span>
-          </div>
+            <span class="hiring-tile-name">Anthropic</span>
+          </span>
+          <span class="hiring-tile-right"><span class="hiring-count" data-source="greenhouse" data-org="anthropic" data-filter-by="title">Loading…</span><span class="hiring-arrow" aria-hidden="true">&rarr;</span></span>
         </a>
-        <a class="company-tile" href="https://openai.com/careers/search/?c=db3c67d7-3646-4555-925b-40f30ab09f28" target="_blank" rel="noopener noreferrer">
-          <div class="company-tile-head">
+        <a class="hiring-tile" href="https://openai.com/careers/search/?c=db3c67d7-3646-4555-925b-40f30ab09f28" target="_blank" rel="noopener noreferrer">
+                    <span class="hiring-tile-left">
             <span class="company-logo" aria-hidden="true"><img src="assets/company-icons/openai.svg" alt=""></span>
-            <div><h3>OpenAI</h3><p>Open Product Management roles</p></div>
-          </div>
-          <div class="company-tile-foot">
-            <span class="hiring-count" data-source="ashby" data-org="openai" data-team="Product Management">Loading roles…</span>
-            <span class="company-tile-cta">View roles <span aria-hidden="true">&rarr;</span></span>
-          </div>
+            <span class="hiring-tile-name">OpenAI</span>
+          </span>
+          <span class="hiring-tile-right"><span class="hiring-count" data-source="ashby" data-org="openai" data-team="Product Management">Loading…</span><span class="hiring-arrow" aria-hidden="true">&rarr;</span></span>
+        </a>
+        <a class="hiring-tile" href="https://www.figma.com/careers/" target="_blank" rel="noopener noreferrer">
+                    <span class="hiring-tile-left">
+            <span class="company-logo" aria-hidden="true"><img src="assets/company-icons/figma.svg" alt=""></span>
+            <span class="hiring-tile-name">Figma</span>
+          </span>
+          <span class="hiring-tile-right"><span class="hiring-count" data-source="greenhouse" data-org="figma" data-dept-id="4016253004">Loading…</span><span class="hiring-arrow" aria-hidden="true">&rarr;</span></span>
+        </a>
+        <a class="hiring-tile" href="https://linear.app/careers" target="_blank" rel="noopener noreferrer">
+                    <span class="hiring-tile-left">
+            <span class="company-logo" aria-hidden="true"><img src="assets/company-icons/linear.svg" alt=""></span>
+            <span class="hiring-tile-name">Linear</span>
+          </span>
+          <span class="hiring-tile-right"><span class="hiring-count" data-source="ashby" data-org="linear" data-filter-by="title">Loading…</span><span class="hiring-arrow" aria-hidden="true">&rarr;</span></span>
+        </a>
+        <a class="hiring-tile" href="https://www.notion.com/careers" target="_blank" rel="noopener noreferrer">
+                    <span class="hiring-tile-left">
+            <span class="company-logo" aria-hidden="true"><img src="assets/company-icons/notion.svg" alt=""></span>
+            <span class="hiring-tile-name">Notion</span>
+          </span>
+          <span class="hiring-tile-right"><span class="hiring-count" data-source="ashby" data-org="notion" data-filter-by="title">Loading…</span><span class="hiring-arrow" aria-hidden="true">&rarr;</span></span>
+        </a>
+        <a class="hiring-tile" href="https://jobs.lever.co/tryjeeves?team=Product%20Management" target="_blank" rel="noopener noreferrer">
+                    <span class="hiring-tile-left">
+            <span class="case-icon" aria-hidden="true">J</span>
+            <span class="hiring-tile-name">Jeeves</span>
+          </span>
+          <span class="hiring-tile-right"><span class="hiring-count" data-source="lever" data-org="tryjeeves" data-filter-by="title">Loading…</span><span class="hiring-arrow" aria-hidden="true">&rarr;</span></span>
+        </a>
+        <a class="hiring-tile" href="https://nu.com/en/careers/open-roles?department=Product" target="_blank" rel="noopener noreferrer">
+                    <span class="hiring-tile-left">
+            <span class="company-logo" aria-hidden="true"><img src="assets/company-icons/nubank.svg" alt=""></span>
+            <span class="hiring-tile-name">Nubank</span>
+          </span>
+          <span class="hiring-tile-right"><span class="hiring-count" data-source="ashby" data-org="nubank" data-filter-by="title">Loading…</span><span class="hiring-arrow" aria-hidden="true">&rarr;</span></span>
+        </a>
+        <!-- Static, not live-fetched: Google, Meta, Netflix, and Revolut's
+             career search pages have no public API or CORS support, so
+             they can't be queried from the browser like the others.
+             Counted by hand (Google: 20+ from
+             https://careers.google.com/jobs/results/?q=product%20manager;
+             Meta: 8+ pure "Product Manager" titles on page 1 of
+             https://www.metacareers.com/jobsearch/?q=product%20manager,
+             which needs a cookie-consent click to actually filter server
+             side, so this is a floor, not a precise total; Netflix: the
+             exact "23 open jobs" shown by its own Teams=Product
+             Management filter; Revolut: 3 "Product Owner" postings --
+             Revolut's own equivalent of a PM title -- found within its
+             combined "Product & Design" team filter at
+             https://www.revolut.com/careers/?team=Product+%26+Design,
+             which also returns a 403 to automated requests so this
+             couldn't be verified independently) and will need manual
+             upkeep -- an intentional exception to this section's "never
+             hardcode a number" rule. -->
+        <a class="hiring-tile" href="https://careers.google.com/jobs/results/?q=product%20manager" target="_blank" rel="noopener noreferrer">
+          <span class="hiring-tile-left">
+            <span class="company-logo" aria-hidden="true"><img src="assets/company-icons/google.svg" alt=""></span>
+            <span class="hiring-tile-name">Google</span>
+          </span>
+          <span class="hiring-tile-right"><span class="hiring-count-static">20+ open roles</span><span class="hiring-arrow" aria-hidden="true">&rarr;</span></span>
+        </a>
+        <a class="hiring-tile" href="https://www.metacareers.com/jobsearch/?q=product%20manager" target="_blank" rel="noopener noreferrer">
+          <span class="hiring-tile-left">
+            <span class="company-logo" aria-hidden="true"><img src="assets/company-icons/meta.svg" alt=""></span>
+            <span class="hiring-tile-name">Meta</span>
+          </span>
+          <span class="hiring-tile-right"><span class="hiring-count-static">8+ open roles</span><span class="hiring-arrow" aria-hidden="true">&rarr;</span></span>
+        </a>
+        <a class="hiring-tile" href="https://explore.jobs.netflix.net/careers?pid=790302175725&amp;Teams=Product%20Management&amp;domain=netflix.com&amp;sort_by=relevance&amp;triggerGoButton=false" target="_blank" rel="noopener noreferrer">
+          <span class="hiring-tile-left">
+            <span class="company-logo" aria-hidden="true"><img src="assets/company-icons/netflix.svg" alt=""></span>
+            <span class="hiring-tile-name">Netflix</span>
+          </span>
+          <span class="hiring-tile-right"><span class="hiring-count-static">23 open roles</span><span class="hiring-arrow" aria-hidden="true">&rarr;</span></span>
+        </a>
+        <a class="hiring-tile" href="https://www.revolut.com/careers/?team=Product+%26+Design" target="_blank" rel="noopener noreferrer">
+          <span class="hiring-tile-left">
+            <span class="company-logo" aria-hidden="true"><img src="assets/company-icons/revolut.svg" alt=""></span>
+            <span class="hiring-tile-name">Revolut</span>
+          </span>
+          <span class="hiring-tile-right"><span class="hiring-count-static">3 open roles</span><span class="hiring-arrow" aria-hidden="true">&rarr;</span></span>
         </a>
       </div>
+      <button type="button" class="btn btn-secondary" id="hiring-show-more">Show more</button>
     </div>
   </div>
 </section>
@@ -316,8 +422,8 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
 <section id="pricing">
   <div class="container">
     <div class="section-head">
-      <div><p class="eyebrow">Pricing</p><h2 class="h2">Start free. Pay once if it helps.</h2></div>
-      <p class="lede">Two full interviews with detailed feedback, free.<br>Premium is a single payment, not a subscription.</p>
+      <div><p class="eyebrow">Pricing</p><h2 class="h2">Start free. Upgrade when it helps.</h2></div>
+      <p class="lede">Two full interviews with detailed feedback, free.<br>Pro and Premium are single payments for timed access, not subscriptions. No auto-renewal.</p>
     </div>
     <div class="plans">
       <div class="card plan">
@@ -332,9 +438,9 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
         </ul>
         <a class="btn btn-secondary btn-block" href="practice.html">Start free</a>
       </div>
-      <div class="card plan plan-premium">
-        <div class="plan-head"><h3 class="h3">Premium</h3></div>
-        <div class="plan-price">$150<small>one-time</small></div>
+      <div class="card plan">
+        <div class="plan-head"><h3 class="h3">Pro</h3></div>
+        <div class="plan-price">$79<small>1 month</small></div>
         <ul>
           <li>Unlimited live case interviews</li>
           <li>Score after each interview</li>
@@ -342,7 +448,20 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
           <li>Access to new cases</li>
           <li>History of past scores &amp; feedback</li>
         </ul>
-        <button class="btn btn-primary btn-block get-premium-btn" type="button">Get Premium</button>
+        <button class="btn btn-primary btn-block get-premium-btn" type="button" data-plan="pro">Get Pro</button>
+        <p class="error-text pricing-error" style="display:none;"></p>
+      </div>
+      <div class="card plan plan-premium">
+        <div class="plan-head"><h3 class="h3">Premium</h3><span class="tag tag-accent">Best value</span></div>
+        <div class="plan-price">$199<small>6 months</small></div>
+        <ul>
+          <li>Unlimited live case interviews</li>
+          <li>Score after each interview</li>
+          <li>Detailed feedback from the interviewer</li>
+          <li>Access to new cases</li>
+          <li>History of past scores &amp; feedback</li>
+        </ul>
+        <button class="btn btn-primary btn-block get-premium-btn" type="button" data-plan="premium">Get Premium</button>
         <p class="error-text pricing-error" style="display:none;"></p>
       </div>
     </div>
@@ -356,7 +475,7 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
       <details open><summary>Is the AI feedback actually good enough to trust?</summary><p>Each case has its own hand-written rubric, not a generic one: your transcript is graded across 8 structured dimensions (5 for product-sense cases) with evidence cited from what you actually said, the same way a trained case interviewer would grade you.</p></details>
       <details><summary>What companies do the cases model?</summary><p>Cases are modeled on the style and substance of real PM interviews at companies like Figma, Stripe, Notion, Anthropic, Mercado Libre, and more. They're original, fictional scenarios written for practice, not real confidential material.</p></details>
       <details><summary>Do I actually need to talk out loud?</summary><p>Yes. Loudcase is voice-first on purpose. A real case interview is a live, spoken conversation with follow-ups and pushback, which is a different skill from silently outlining an answer on paper.</p></details>
-      <details><summary>What happens after my free interviews run out?</summary><p>You get 2 full scored interviews for free, with the same detailed feedback Premium gets. After that, Premium ($150 one-time) unlocks unlimited interviews and keeps the detailed feedback going.</p></details>
+      <details><summary>What happens after my free interviews run out?</summary><p>You get 2 full scored interviews for free, with the same detailed feedback Pro and Premium get. After that, Pro ($79, 1 month) or Premium ($199, 6 months) unlock unlimited interviews and keep the detailed feedback going for however long your plan is active.</p></details>
       <details><summary>Can I retry a case if it doesn't go well?</summary><p>Yes, cases can be replayed as many times as you like. Performing differently on a repeat run is part of the practice.</p></details>
       <details><summary>Is my interview data private?</summary><p>Your transcripts and scores are tied to your account only. They're never shared publicly or used to identify you elsewhere.</p></details>
     </div>
@@ -379,11 +498,13 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
   </div>
 </footer>
 
-<script src="config.js?v=202611291338"></script>
-<script src="auth.js?v=202611291338"></script>
+<script src="config.js?v=202612012344"></script>
+<script src="auth.js?v=202612012344"></script>
 <script>
-  // "Get Premium": buying requires an account (payment is tied to it), so
-  // logged-out visitors go to login first and come straight back here.
+  // "Get Pro" / "Get Premium": buying requires an account (payment is tied
+  // to it), so logged-out visitors go to login first and come straight
+  // back here. Each button carries its plan ("pro" or "premium") in
+  // data-plan, since both share this same handler.
   document.querySelectorAll(".get-premium-btn").forEach((btn) => {
     const errorMsg = btn.nextElementSibling;
     btn.addEventListener("click", async () => {
@@ -398,7 +519,7 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
         const res = await fetch(`${CONFIG.backendUrl}/billing/create-checkout-session`, {
           method: "POST",
           headers: { "Content-Type": "application/json", ...authHeader() },
-          body: JSON.stringify({ success_url: base + "premium-success.html", cancel_url: base + "index.html#pricing" }),
+          body: JSON.stringify({ plan: btn.dataset.plan, success_url: base + "premium-success.html", cancel_url: base + "index.html#pricing" }),
         });
         if (res.status === 401) {
           window.location.href = "login.html?next=" + encodeURIComponent("index.html#pricing");
@@ -427,8 +548,30 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
   // than a hardcoded number, which would silently go stale as roles open
   // and close. Falls back to a plain label if a fetch fails for any
   // reason, instead of showing a wrong or frozen count.
+
+  // Matches "Product Manager" and "Product Management ... Manager"-style
+  // titles (e.g. "Product Management Senior Manager") but not an
+  // unrelated title that just happens to be filed under the same
+  // team/department as real PM roles -- e.g. Anthropic's "Product
+  // Management, Support, & Operations" department also contains "Support
+  // Engineer" and "Commercialization Program Manager"; Linear and
+  // Notion's "Product Management" team also contains "Product Marketing
+  // Manager" and "Business Development Manager"; Jeeves' team also has
+  // "Head of Product". A company's own team/department grouping isn't a
+  // reliable proxy for "is this a PM role" -- the title has to be
+  // checked directly.
+  function isPmTitle(title) {
+    const t = title.toLowerCase();
+    return t.includes("product manager") || t.includes("product management");
+  }
+
   document.querySelectorAll(".hiring-count").forEach(async (el) => {
     try {
+      const org = el.dataset.org;
+      // Every card now filters by title (see isPmTitle above) except
+      // Figma and OpenAI, whose team/department is confirmed clean --
+      // every job filed there is genuinely titled "Product Manager".
+      const byTitle = el.dataset.filterBy === "title";
       let count;
       if (el.dataset.source === "greenhouse") {
         // The plain /jobs endpoint omits the `departments` field entirely
@@ -436,22 +579,45 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
         // job's full HTML description (~9MB for Anthropic's board). The
         // dedicated /departments endpoint groups jobs by department at a
         // fraction of that size, without needing the descriptions at all.
-        const res = await fetch(`https://boards-api.greenhouse.io/v1/boards/${el.dataset.org}/departments`);
+        const res = await fetch(`https://boards-api.greenhouse.io/v1/boards/${org}/departments`);
         if (!res.ok) throw new Error(`Greenhouse ${res.status}`);
         const data = await res.json();
-        const deptId = Number(el.dataset.deptId);
-        const dept = data.departments.find((d) => d.id === deptId);
-        count = dept ? dept.jobs.length : 0;
+        if (byTitle) {
+          // A job can be filed under more than one department, so dedupe
+          // by id rather than summing departments' job counts directly.
+          const byId = new Map();
+          data.departments.forEach((d) => d.jobs.forEach((j) => byId.set(j.id, j)));
+          count = [...byId.values()].filter((j) => isPmTitle(j.title)).length;
+        } else {
+          const dept = data.departments.find((d) => d.id === Number(el.dataset.deptId));
+          count = dept ? dept.jobs.length : 0;
+        }
       } else if (el.dataset.source === "ashby") {
-        const res = await fetch(`https://api.ashbyhq.com/posting-api/job-board/${el.dataset.org}`);
+        const res = await fetch(`https://api.ashbyhq.com/posting-api/job-board/${org}`);
         if (!res.ok) throw new Error(`Ashby ${res.status}`);
         const data = await res.json();
-        count = data.jobs.filter((j) => j.team === el.dataset.team).length;
+        count = byTitle
+          ? data.jobs.filter((j) => isPmTitle(j.title)).length
+          : data.jobs.filter((j) => j.team === el.dataset.team).length;
+      } else if (el.dataset.source === "lever") {
+        const res = await fetch(`https://api.lever.co/v0/postings/${org}?mode=json`);
+        if (!res.ok) throw new Error(`Lever ${res.status}`);
+        const data = await res.json();
+        count = byTitle
+          ? data.filter((j) => isPmTitle(j.text)).length
+          : data.filter((j) => (j.categories || {}).team === el.dataset.team).length;
       }
       el.textContent = `${count} open role${count === 1 ? "" : "s"}`;
     } catch (err) {
       el.textContent = "Open roles";
     }
+  });
+
+  // Mobile-only "Show more" (see the 600px media query) -- one-way reveal,
+  // not a collapse/expand toggle, per how this was asked for.
+  document.getElementById("hiring-show-more").addEventListener("click", function () {
+    document.querySelector(".hiring-grid").classList.add("expanded");
+    this.remove();
   });
 </script>
 </body>

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lc.css?v=202611291338">
+<link rel="stylesheet" href="lc.css?v=202612012344">
 <style>
 .page { padding-top: 56px; padding-bottom: 96px; }
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 32px; flex-wrap: wrap; }
@@ -70,7 +70,7 @@
   <div class="head">
     <div>
       <h1 class="h1">My interviews</h1>
-      <p class="muted">Every scored interview, newest first. Your first two come with full feedback; after that, Premium unlocks detailed feedback on the rest.</p>
+      <p class="muted">Every scored interview, newest first. Your first two come with full feedback; after that, Pro or Premium unlocks detailed feedback on the rest.</p>
     </div>
     <a class="btn btn-primary" href="practice.html">Start a new case</a>
   </div>
@@ -122,9 +122,9 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.5/purify.min.js"></script>
-<script src="config.js?v=202611291338"></script>
-<script src="catalog.js?v=202611291338"></script>
-<script src="auth.js?v=202611291338"></script>
+<script src="config.js?v=202612012344"></script>
+<script src="catalog.js?v=202612012344"></script>
+<script src="auth.js?v=202612012344"></script>
 <script>
   if (!requireLogin()) {
     throw new Error("redirecting to login");
@@ -168,10 +168,15 @@
   async function startCheckout(btn) {
     if (btn) btn.disabled = true;
     try {
+      // This is a one-click shortcut from a locked history row, not the
+      // full pricing table, so there's no plan picker here -- defaults to
+      // Premium (same default the admin recovery tool uses). Anyone who
+      // wants Pro instead can go to index.html#pricing.
       const res = await fetch(`${CONFIG.backendUrl}/billing/create-checkout-session`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...authHeader() },
         body: JSON.stringify({
+          plan: "premium",
           success_url: window.location.origin + window.location.pathname.replace(/history\.html$/, "") + "premium-success.html",
           cancel_url: window.location.href,
         }),
@@ -273,6 +278,6 @@
     }
   })();
 </script>
-<script src="feedback.js?v=202611291338"></script>
+<script src="feedback.js?v=202612012344"></script>
 </body>
 </html>
