@@ -30,6 +30,15 @@
   <h1 class="h1">Choose a company</h1>
   <p class="muted lib-intro">Each company has 5 live cases, one for each core PM skill. Pick one to see its cases.</p>
   <div class="company-grid" id="company-grid"></div>
+
+  <div class="card" style="margin-top:40px; padding:28px; max-width:480px;">
+    <h3 class="h3">Can't find the company you want to work for?</h3>
+    <form id="company-request-form" style="display:flex; gap:10px; margin-top:16px;">
+      <input type="text" id="company-request-input" class="input" placeholder="Company name" required maxlength="80">
+      <button type="submit" class="btn btn-primary" id="company-request-submit">Submit</button>
+    </form>
+    <p class="hint" id="company-request-status" style="margin-top:10px;">We will add your favorite company to our catalog in 48h.</p>
+  </div>
 </main>
 
 <div class="modal-overlay" id="product-feedback-modal" style="display:none;">
@@ -73,6 +82,48 @@
         <span class="company-tile-cta">View cases <span aria-hidden="true">&rarr;</span></span>
       </div>`;
     grid.appendChild(tile);
+  });
+
+  // Reuses the existing /feedback endpoint (same one the "Feedback?" nav
+  // button posts to, see feedback.js) rather than a dedicated endpoint --
+  // it already emails an alert on submission, which is all this needs.
+  const companyRequestForm = document.getElementById("company-request-form");
+  const companyRequestInput = document.getElementById("company-request-input");
+  const companyRequestSubmit = document.getElementById("company-request-submit");
+  const companyRequestStatus = document.getElementById("company-request-status");
+  const COMPANY_REQUEST_DEFAULT_STATUS = companyRequestStatus.textContent;
+
+  companyRequestForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const company = companyRequestInput.value.trim();
+    if (!company) return;
+    companyRequestSubmit.disabled = true;
+    companyRequestStatus.textContent = "Sending...";
+    try {
+      const res = await fetch(`${CONFIG.backendUrl}/feedback`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeader() },
+        body: JSON.stringify({ message: `Company request: ${company}`, page: "practice.html (company request)" }),
+      });
+      if (res.status === 401) {
+        companyRequestStatus.textContent = "Please log in again to send this.";
+        companyRequestSubmit.disabled = false;
+        return;
+      }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        companyRequestStatus.textContent = data.detail || "Something went wrong. Please try again.";
+        companyRequestSubmit.disabled = false;
+        return;
+      }
+      companyRequestInput.value = "";
+      companyRequestStatus.textContent = "Thanks! We'll add it within 48h.";
+      companyRequestSubmit.disabled = false;
+      setTimeout(() => { companyRequestStatus.textContent = COMPANY_REQUEST_DEFAULT_STATUS; }, 4000);
+    } catch (err) {
+      companyRequestStatus.textContent = "Something went wrong. Please try again.";
+      companyRequestSubmit.disabled = false;
+    }
   });
 </script>
 <script src="feedback.js?v=202612062256"></script>
