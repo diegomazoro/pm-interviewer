@@ -204,7 +204,7 @@ pre.scorecard { white-space: pre-wrap; margin: 16px 0 0; padding: 16px; backgrou
 
 .company-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; }
 .company-tile { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--edge); color: var(--text); transition: border-color .15s ease; }
-.company-tile:hover, .company-tile:focus-visible { border-color: var(--border-strong); }
+.company-tile:hover, .company-tile:focus-visible { border-color: var(--accent); }
 .company-tile-head { display: flex; align-items: flex-start; gap: 12px; }
 .company-tile-head h3 { margin: 0; font: 500 17px/1.3 var(--sans); letter-spacing: -0.01em; }
 .company-tile-head p { margin: 4px 0 0; color: var(--text-muted); font-size: 14px; }
