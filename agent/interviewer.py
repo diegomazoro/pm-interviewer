@@ -40,11 +40,14 @@ def build_system_prompt(case) -> str:
     # prompts/interviewer_prompt_product_sense.md for why (the standard
     # "how would you measure success" / "what would you cut" follow-ups and
     # the scripted mid-interview "twist" are specific to that format).
-    template_name = (
-        "interviewer_prompt_product_sense.md"
-        if getattr(case, "case_type", "diagnostic") == "product_sense"
-        else "interviewer_prompt.md"
-    )
+    # behavioral cases (past-experience / culture-and-values questions,
+    # e.g. Amazon Leadership Principles, Anthropic culture) use their own
+    # ruleset too: scripted questions + neutral follow-up probes instead of
+    # an answer key -- see prompts/interviewer_prompt_behavioral.md.
+    template_name = {
+        "product_sense": "interviewer_prompt_product_sense.md",
+        "behavioral": "interviewer_prompt_behavioral.md",
+    }.get(getattr(case, "case_type", "diagnostic"), "interviewer_prompt.md")
     template = (PROMPTS_DIR / template_name).read_text(encoding="utf-8")
     return template.replace("<<CASE_CONTEXT>>", case.interviewer_context)
 

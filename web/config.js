@@ -288,6 +288,13 @@ const CONFIG = {
       firstMessage: "Welcome to Loudcase, let's get started with the case. You're a PM on Anthropic's strategy team. Today, many companies build specialized products on top of Claude -- for example, AI tools for lawyers, financial analysts, or doctors. Some leaders think Anthropic should build its own products for one or two of these industries to capture more value. Others worry it would put Anthropic in competition with its own customers. Leadership wants your recommendation. How would you approach this?",
     },
     {
+      id: "case_75_pm_behavioral_anthropic",
+      title: "Anthropic",
+      subtitle: "Culture and values interview.",
+      skill: "Behavioral & Culture",
+      firstMessage: "Welcome to Loudcase, let's get started. This is a culture and values interview modeled on Anthropic's. I'll ask you a series of shorter questions about your views and your experience, and follow up on some of your answers. First question: Why Anthropic? And how is that different from what other AI labs are doing?",
+    },
+    {
       id: "case_10_pm_product_sense_openai",
       title: "OpenAI",
       subtitle: "Design safeguards for an agent that acts on your behalf.",
@@ -461,6 +468,13 @@ const CONFIG = {
       subtitle: "Should same-day pharmacy delivery expand to 20 cities?",
       skill: "Strategy & Growth",
       firstMessage: "Welcome to Loudcase, let's get started with the case. You're a PM on Amazon's pharmacy business. Today, prescription medicines are mostly delivered in two days, with same-day delivery available in a few large cities. Leadership is debating whether to expand same-day pharmacy delivery to 20 more cities. It's expensive, and pharmacy is a regulated business. They want your recommendation. How would you approach this?",
+    },
+    {
+      id: "case_74_pm_behavioral_amazon",
+      title: "Amazon",
+      subtitle: "Leadership Principles interview.",
+      skill: "Behavioral & Culture",
+      firstMessage: "Welcome to Loudcase, let's get started. This is a behavioral interview modeled on Amazon's Leadership Principles. I'll ask you four questions about your past experience and follow up on your answers. First question: Tell me about a time you took ownership of something significant that was outside your area of responsibility.",
     },
     {
       id: "case_15_pm_product_sense_jeeves",

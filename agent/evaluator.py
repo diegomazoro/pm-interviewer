@@ -33,7 +33,12 @@ def build_system_prompt(evaluator_only: str, guardrail_reminder: str = "", case_
     # judgment, user-centricity, product taste, prioritization, composure
     # under follow-ups) than diagnostic cases (structuring, quant reasoning,
     # insight generation, etc.) -- see prompts/product_sense_rubric.md.
-    rubric_name = "product_sense_rubric.md" if case_type == "product_sense" else "evaluator_rubric.md"
+    # behavioral cases use prompts/behavioral_rubric.md (specificity,
+    # depth under follow-up, judgment, self-awareness, company values).
+    rubric_name = {
+        "product_sense": "product_sense_rubric.md",
+        "behavioral": "behavioral_rubric.md",
+    }.get(case_type, "evaluator_rubric.md")
     rubric = (PROMPTS_DIR / rubric_name).read_text(encoding="utf-8")
     template = (PROMPTS_DIR / "evaluator_prompt.md").read_text(encoding="utf-8")
     if not guardrail_reminder:

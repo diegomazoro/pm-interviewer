@@ -10,6 +10,7 @@ const SKILLS = [
   { name: "Prioritization", blurb: "Decide what to build with limited capacity." },
   { name: "Metrics & Experiments", blurb: "Judge whether a launch or test really worked." },
   { name: "Strategy & Growth", blurb: "Make a market, pricing, or expansion call." },
+  { name: "Behavioral & Culture", blurb: "Answer questions about your experience and values, with follow-ups." },
 ];
 
 // One-line neutral description per company, shown under its name.

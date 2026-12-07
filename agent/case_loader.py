@@ -34,7 +34,11 @@ supported value (open-ended product design/improvement cases, e.g. "design
 a feature for X" -- see cases/case_09+ and interviewer_prompt_product_sense.md
 / product_sense_rubric.md), which use a different interviewer prompt and
 grading rubric since the format itself is fundamentally different (generative
-design reasoning vs. diagnosing a metric change).
+design reasoning vs. diagnosing a metric change). "behavioral" is the third
+(past-experience and culture/values interviews, e.g. case_74 Amazon
+Leadership Principles, case_75 Anthropic culture): Section A holds the
+scripted questions, Section B the clarifications + allowed follow-up
+probes, and they use interviewer_prompt_behavioral.md / behavioral_rubric.md.
 """
 from dataclasses import dataclass
 from pathlib import Path
