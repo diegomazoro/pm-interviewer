@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lc.css?v=202612081546">
+<link rel="stylesheet" href="lc.css?v=202612081556">
 <style>
 .page { padding-top: 32px; padding-bottom: 80px; }
 .back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
@@ -122,9 +122,10 @@
   </div>
 </div>
 
-<script src="config.js?v=202612081546"></script>
-<script src="catalog.js?v=202612081546"></script>
-<script src="auth.js?v=202612081546"></script>
+<script src="config.js?v=202612081556"></script>
+<script src="catalog.js?v=202612081556"></script>
+<script src="auth.js?v=202612081556"></script>
+<script src="scorecard.js?v=202612081556"></script>
 <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async></script>
 <script>
   if (!requireLogin()) {
@@ -202,10 +203,7 @@
     }
     function showScorecard(text) {
       modalBody.innerHTML = `<h2>Your scorecard</h2>`;
-      const pre = document.createElement("pre");
-      pre.className = "scorecard";
-      pre.textContent = text;
-      modalBody.appendChild(pre);
+      modalBody.appendChild(renderScorecard(text));
     }
     function showUpsell(detail) {
       // detail is {score_summary, message, show_upgrade_cta} once the
@@ -216,10 +214,7 @@
       // to shown if the field is missing.
       modalBody.innerHTML = `<h2>Your scorecard</h2>`;
       if (detail && detail.score_summary) {
-        const pre = document.createElement("pre");
-        pre.className = "scorecard";
-        pre.textContent = detail.score_summary;
-        modalBody.appendChild(pre);
+        modalBody.appendChild(renderScorecard(detail.score_summary));
       }
       const p = document.createElement("p");
       p.style.marginTop = "14px";
@@ -382,6 +377,6 @@
     pollSessionStatus();
   }
 </script>
-<script src="feedback.js?v=202612081546"></script>
+<script src="feedback.js?v=202612081556"></script>
 </body>
 </html>

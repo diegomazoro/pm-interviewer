@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lc.css?v=202612081546">
+<link rel="stylesheet" href="lc.css?v=202612081556">
 <style>
 .page { padding-top: 56px; padding-bottom: 96px; }
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 32px; flex-wrap: wrap; }
@@ -70,7 +70,7 @@
   <div class="head">
     <div>
       <h1 class="h1">My interviews</h1>
-      <p class="muted">Every scored interview, newest first. Your first two come with full feedback; after that, Pro or Premium unlocks detailed feedback on the rest.</p>
+      <p class="muted">Every scored interview, newest first, with its full feedback.</p>
     </div>
     <a class="btn btn-primary" href="practice.html">Start a new case</a>
   </div>
@@ -120,11 +120,10 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.5/purify.min.js"></script>
-<script src="config.js?v=202612081546"></script>
-<script src="catalog.js?v=202612081546"></script>
-<script src="auth.js?v=202612081546"></script>
+<script src="scorecard.js?v=202612081556"></script>
+<script src="config.js?v=202612081556"></script>
+<script src="catalog.js?v=202612081556"></script>
+<script src="auth.js?v=202612081556"></script>
 <script>
   if (!requireLogin()) {
     throw new Error("redirecting to login");
@@ -159,9 +158,8 @@
 
   function openFeedback(title, scorecardMarkdown) {
     modalTitle.textContent = title;
-    // The evaluator's output leans on markdown -- render it, and sanitize
-    // since transcript-derived text flows into it.
-    modalBody.innerHTML = DOMPurify.sanitize(marked.parse(scorecardMarkdown));
+    // Same designed scorecard as session.html (see scorecard.js).
+    modalBody.replaceChildren(renderScorecard(scorecardMarkdown));
     modal.style.display = "flex";
   }
 
@@ -278,6 +276,6 @@
     }
   })();
 </script>
-<script src="feedback.js?v=202612081546"></script>
+<script src="feedback.js?v=202612081556"></script>
 </body>
 </html>

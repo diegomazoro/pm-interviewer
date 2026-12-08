@@ -185,6 +185,26 @@ pre.scorecard { white-space: pre-wrap; margin: 16px 0 0; padding: 16px; backgrou
 .rendered-feedback li::marker { color: var(--text-muted); }
 .rendered-feedback hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
 
+/* Designed scorecard (scorecard.js), used by session and history */
+.sc { margin-top: 16px; }
+.sc-total { padding: 18px 18px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--edge); }
+.sc-label { display: block; font: 500 12px/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.sc-total-num { margin-top: 10px; font: 500 40px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: var(--text); }
+.sc-total-max { font-size: 20px; color: var(--text-faint); margin-left: 2px; }
+.sc-bar { height: 4px; margin-top: 10px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.sc-bar i { display: block; height: 100%; border-radius: 2px; background: var(--text-muted); }
+.sc-bar-lg { height: 6px; margin-top: 14px; }
+.sc-bar-lg i { background: var(--text); }
+.sc-dims { list-style: none; margin: 8px 0 0; padding: 0; }
+.sc-dim { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.sc-dim:last-child { border-bottom: none; }
+.sc-dim-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.sc-dim-name { font: 600 15px/1.3 var(--sans); letter-spacing: -0.01em; color: var(--text); }
+.sc-dim-score { flex-shrink: 0; font: 500 13px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--text); }
+.modal-card .sc-dim-text { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--text-muted); }
+.sc-notes { margin-top: 16px; }
+.modal-card .sc-notes p { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--text); }
+
 /* Feedback form (the "Feedback?" modal) */
 .feedback-form textarea { display: block; width: 100%; min-height: 140px; margin-top: 16px; padding: 14px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--bg); color: var(--text); font: 400 14px/1.5 var(--sans); resize: vertical; }
 .feedback-form textarea::placeholder { color: var(--text-faint); }
