@@ -202,6 +202,8 @@ pre.scorecard { white-space: pre-wrap; margin: 16px 0 0; padding: 16px; backgrou
 .sc-dim-name { font: 600 15px/1.3 var(--sans); letter-spacing: -0.01em; color: var(--text); }
 .sc-dim-score { flex-shrink: 0; font: 500 13px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--text); }
 .modal-card .sc-dim-text { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--text-muted); }
+.sc-total-pending { color: var(--text-faint); }
+.modal-card .sc-pending { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font: 500 12px/1 var(--mono); color: var(--text-muted); }
 .sc-notes { margin-top: 16px; }
 .modal-card .sc-notes p { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--text); }
 
@@ -211,12 +213,6 @@ pre.scorecard { white-space: pre-wrap; margin: 16px 0 0; padding: 16px; backgrou
 .feedback-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; }
 .feedback-form-foot .hint { margin: 0; }
 
-/* ElevenLabs widget container. The widget renders its panel with
-   position: fixed inside a Shadow DOM; a transform on this ancestor makes it
-   the containing block, so the panel stays inside the call card instead of
-   floating over the page. overflow: visible so the widget's consent dialog
-   (taller than the box) isn't clipped. */
-.widget-anchor { position: relative; transform: translateZ(0); width: 100%; min-height: 150px; overflow: visible; z-index: 10; }
 
 /* ---- Case library (practice.html, company.html) ---- */
 .lib-page { padding-top: 56px; padding-bottom: 96px; }

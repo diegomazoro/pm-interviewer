@@ -57,9 +57,24 @@ function fmtScore(n) {
 }
 
 // Returns a DOM node. Falls back to plain paragraphs if nothing parsed.
-function renderScorecard(text) {
+// `pending: true` is for a scorecard still streaming in (session.html): the
+// total card shows a placeholder until the TOTAL line arrives (the
+// evaluator writes it last), and a "Scoring..." line sits at the bottom.
+function renderScorecard(text, { pending = false } = {}) {
   const sc = parseScorecard(text);
   const root = scEl("div", "sc");
+
+  if (!sc.total && pending) {
+    const head = scEl("div", "sc-total");
+    head.appendChild(scEl("span", "sc-label", "Total score"));
+    head.appendChild(scEl("div", "sc-total-num sc-total-pending", "—"));
+    const bar = scEl("div", "sc-bar sc-bar-lg");
+    const fill = scEl("i");
+    fill.style.width = "0";
+    bar.appendChild(fill);
+    head.appendChild(bar);
+    root.appendChild(head);
+  }
 
   if (sc.total) {
     const head = scEl("div", "sc-total");
@@ -99,6 +114,13 @@ function renderScorecard(text) {
     const notes = scEl("div", "sc-notes");
     sc.notes.forEach((n) => notes.appendChild(scEl("p", null, n.text)));
     root.appendChild(notes);
+  }
+
+  if (pending) {
+    const more = scEl("p", "sc-pending");
+    more.appendChild(scEl("span", "live-dot"));
+    more.appendChild(document.createTextNode("Scoring..."));
+    root.appendChild(more);
   }
 
   return root;

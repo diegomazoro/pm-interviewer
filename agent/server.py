@@ -488,11 +488,21 @@ async def chat_completions(
     #      by ElevenLabs (see firstMessage in config.js) -- identical for
     #      every candidate on that case, so hashing it would collide
     #      different people's sessions into one file.
+    #   (0. elevenlabs_extra_body.session_id, checked right after the query
+    #      param: session.html now sends it via the SDK's customLlmExtraBody
+    #      on every turn, so naming no longer depends on the Agent's
+    #      dashboard prompt carrying the SESSION_ID marker.)
+    sid_source = "query"
     if session_id:
         sid = session_id
+    elif elevenlabs_extra_body.get("session_id"):
+        sid = str(elevenlabs_extra_body["session_id"])
+        sid_source = "extra_body"
     else:
+        sid_source = "marker"
         sid = session_id_from_system_message(messages)
         if not sid:
+            sid_source = "hash"
             first_user_msg = next((m["content"] for m in messages if m["role"] == "user"), None)
             if first_user_msg:
                 sid = hashlib.sha1(f"{resolved_case_id}|{first_user_msg}".encode()).hexdigest()[:12]
@@ -500,6 +510,23 @@ async def chat_completions(
                 # No user turn yet at all (e.g. a manual curl test with empty
                 # messages) -- nothing stable to key off, so use a fresh id.
                 sid = uuid.uuid4().hex[:12]
+    logger.info("chat_completions: case=%s sid=%s (from %s)", resolved_case_id, sid, sid_source)
+
+    # Save what the candidate has said so far BEFORE calling Claude. The
+    # save after the reply (end of event_stream below) only runs if the
+    # response stream completes -- if ElevenLabs closes the connection
+    # early (candidate interrupts, call ends mid-reply) that code never
+    # runs, and /evaluate would find no live transcript at all. Never
+    # downgrade a file the post-call webhook already marked ended.
+    session_path = SESSIONS_DIR / f"{resolved_case_id}_{sid}.json"
+    try:
+        already_ended = session_path.exists() and json.loads(session_path.read_text()).get("call_ended")
+    except (json.JSONDecodeError, OSError):
+        already_ended = False
+    if not already_ended:
+        session_path.write_text(json.dumps(
+            {"case_id": resolved_case_id, "transcript": openai_messages_to_transcript(messages)}, indent=2
+        ))
 
     # Actually stream tokens to ElevenLabs as Claude generates them, instead
     # of blocking on the full response and sending it as one chunk. This
@@ -560,8 +587,12 @@ async def chat_completions(
         # same shape interviewer.py produces.
         transcript = openai_messages_to_transcript(messages)
         transcript.append({"role": "interviewer", "text": reply_text})
-        session_path = SESSIONS_DIR / f"{resolved_case_id}_{sid}.json"
-        session_path.write_text(json.dumps({"case_id": resolved_case_id, "transcript": transcript}, indent=2))
+        try:
+            already_ended = session_path.exists() and json.loads(session_path.read_text()).get("call_ended")
+        except (json.JSONDecodeError, OSError):
+            already_ended = False
+        if not already_ended:
+            session_path.write_text(json.dumps({"case_id": resolved_case_id, "transcript": transcript}, indent=2))
 
         yield sse_chunk({
             "id": f"chatcmpl-{sid}",
@@ -609,6 +640,43 @@ class EvaluateRequest(BaseModel):
     case_id: str
     session_id: Optional[str] = None
     transcript: Optional[list] = None  # [{role, text}, ...] -- alternative to session_id
+    # True: stream the scorecard back as Server-Sent Events while the
+    # evaluator writes it (session.html), so the candidate watches it fill
+    # in instead of staring at a spinner. Ignored for over-limit users, who
+    # only get the score (see below).
+    stream: bool = False
+
+
+# How long /evaluate waits for ElevenLabs' post-call webhook before scoring
+# the live transcript instead. session.html now calls /evaluate the moment
+# the call ends (the SDK's onDisconnect), usually before the webhook has
+# arrived. The live transcript (saved by /v1/chat/completions after every
+# interviewer reply) is almost always identical; the webhook's copy only
+# adds a final candidate utterance that never got a reply. A short wait
+# picks that up when the webhook is quick, without ever making the
+# candidate wait on it when it isn't.
+WEBHOOK_GRACE_SECONDS = 3.0
+INTEGRITY_STREAM_RE = re.compile(r"^[\s*#_]*INTEGRITY\b", re.IGNORECASE)
+
+
+def load_session_transcript(case_id: str, session_id: str) -> list:
+    session_path = SESSIONS_DIR / f"{case_id}_{session_id}.json"
+    deadline = time.monotonic() + WEBHOOK_GRACE_SECONDS
+    while True:
+        data = None
+        if session_path.exists():
+            try:
+                data = json.loads(session_path.read_text())
+            except (json.JSONDecodeError, OSError):
+                data = None  # mid-write by the webhook/chat handler -- retry
+        if data is not None and data.get("call_ended"):
+            return data["transcript"]
+        if time.monotonic() >= deadline:
+            if data is not None:
+                logger.info("evaluate: scoring live transcript for %s (webhook not in yet)", session_path.name)
+                return data["transcript"]
+            raise HTTPException(status_code=404, detail=f"No saved session at {session_path.name}")
+        time.sleep(0.25)
 
 
 @app.post("/evaluate")
@@ -638,17 +706,28 @@ def evaluate(req: EvaluateRequest, user: dict = Depends(require_user)):
     if req.transcript is not None:
         transcript = req.transcript
     elif req.session_id is not None:
-        session_path = SESSIONS_DIR / f"{req.case_id}_{req.session_id}.json"
-        if not session_path.exists():
-            raise HTTPException(status_code=404, detail=f"No saved session at {session_path.name}")
-        transcript = json.loads(session_path.read_text())["transcript"]
+        transcript = load_session_transcript(req.case_id, req.session_id)
     else:
         raise HTTPException(status_code=400, detail="Provide either session_id or transcript.")
+
+    # Never score (or count against the user's interviews) a call where the
+    # candidate never said anything -- e.g. a call that dropped right after
+    # the interviewer's opening line.
+    if not any(t.get("role") == "candidate" and str(t.get("text") or "").strip() for t in transcript):
+        raise HTTPException(status_code=404, detail="The candidate never responded, so there's nothing to score.")
 
     system_prompt = build_evaluator_prompt(case.evaluator_only, case.guardrail_reminder, case.case_type)
     transcript_text = format_transcript(transcript)
 
     client = get_anthropic_client()
+
+    if req.stream and not over_limit:
+        return StreamingResponse(
+            stream_scorecard(client, system_prompt, transcript_text, req, user),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
+
     resp = client.messages.create(
         model=MODEL,
         max_tokens=2000,
@@ -729,6 +808,62 @@ def evaluate(req: EvaluateRequest, user: dict = Depends(require_user)):
         "scorecard": strip_admin_only_sections(scorecard),
         "is_premium": status["is_premium"],
     }
+
+
+def stream_scorecard(client, system_prompt: str, transcript_text: str, req: EvaluateRequest, user: dict):
+    """SSE version of /evaluate's happy path (user under their limit).
+    Forwards the scorecard one complete line at a time as
+    `data: {"delta": "<line>\\n"}`, stops forwarding at the INTEGRITY line
+    (same cut as strip_admin_only_sections -- that part is admin-only), then
+    stores the FULL scorecard and ends with `data: {"done": true}`, or
+    `data: {"error": "..."}` if anything fails."""
+    def event(payload: dict) -> str:
+        return f"data: {json.dumps(payload)}\n\n"
+
+    started = time.monotonic()
+    chunks = []
+    pending = ""
+    hidden = False
+    try:
+        with client.messages.stream(
+            model=MODEL,
+            max_tokens=2000,
+            system=system_prompt,
+            messages=[{"role": "user", "content": f"TRANSCRIPT:\n{transcript_text}"}],
+        ) as stream:
+            for text in stream.text_stream:
+                chunks.append(text)
+                if hidden:
+                    continue
+                pending += text
+                while "\n" in pending:
+                    line, pending = pending.split("\n", 1)
+                    if INTEGRITY_STREAM_RE.match(line):
+                        hidden = True
+                        pending = ""
+                        break
+                    yield event({"delta": line + "\n"})
+        if not hidden and pending and not INTEGRITY_STREAM_RE.match(pending):
+            yield event({"delta": pending})
+
+        scorecard = "".join(chunks)
+        logger.info("evaluate(stream): scorecard_len=%d in %.1fs", len(scorecard), time.monotonic() - started)
+        if not scorecard.strip():
+            logger.error("evaluate(stream): empty scorecard")
+            yield event({"error": "The evaluator returned an empty response. Try \"Get my scorecard\" again."})
+            return
+
+        auth.record_interview(
+            user_id=user["id"],
+            case_id=req.case_id,
+            session_id=req.session_id or "adhoc",
+            score_summary=extract_score_summary(scorecard),
+            scorecard=scorecard,
+        )
+        yield event({"done": True})
+    except Exception as exc:
+        logger.exception("evaluate(stream): failed: %s", exc)
+        yield event({"error": "Something went wrong while scoring. Try \"Get my scorecard\" again."})
 
 
 # ---- ElevenLabs webhook (call-ended signal) ----

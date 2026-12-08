@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lc.css?v=202612081556">
+<link rel="stylesheet" href="lc.css?v=202612081648">
 <style>
 .page { padding-top: 32px; padding-bottom: 80px; }
 .back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
@@ -33,6 +33,12 @@
 .notes textarea::placeholder { color: var(--text-faint); }
 .notes-foot { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; color: var(--text-muted); }
 .not-configured { padding: 32px; }
+.call-ctl { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 8px; }
+.call-ctl .btn { min-width: 200px; }
+.call-ctl .btn[hidden] { display: none; }
+.call-end:hover { border-color: var(--error); color: var(--error); }
+.call-state { margin: 0; min-height: 18px; display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1.5 var(--mono); font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.call-state.is-error { color: var(--error); font-family: var(--sans); font-size: 13px; }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .tips { grid-template-columns: 1fr; } .tip { border-right: none; border-bottom: 1px solid var(--border); } .tip:last-child { border-bottom: none; } }
 @media (max-width: 600px) {
   .case-head { align-items: flex-start; gap: 14px; }
@@ -76,16 +82,18 @@
         <div class="call-stage">
           <span class="status"><span class="live-dot"></span>LIVE VOICE INTERVIEW</span>
           <p class="prompt">The interviewer will read the case out loud and then it's your turn. Take notes, ask for data, and land on a recommendation.</p>
-          <!-- ElevenLabs widget: its own "Start interview" button and call
-               panel render inside this box (see .widget-anchor in lc.css). -->
-          <div class="widget-anchor">
-            <elevenlabs-convai id="convai-widget"></elevenlabs-convai>
+          <!-- Call controls, driven by the ElevenLabs client SDK (see the
+               "Voice call" section of the script below). -->
+          <div class="call-ctl">
+            <button type="button" class="btn btn-primary btn-lg" id="call-start">Start interview</button>
+            <button type="button" class="btn btn-secondary btn-lg call-end" id="call-end" hidden>End interview</button>
+            <p class="call-state" id="call-state" aria-live="polite">Uses your microphone. Find a quiet spot.</p>
           </div>
         </div>
         <div class="tips">
           <div class="tip"><b>Ask for data</b>The interviewer only shares numbers you ask for.</div>
           <div class="tip"><b>No hints</b>Just like a real interview. Your call, your structure.</div>
-          <div class="tip"><b>Hang up to score</b>Your scorecard appears within about 30 seconds.</div>
+          <div class="tip"><b>End to score</b>Your scorecard starts filling in a few seconds after you end the call.</div>
         </div>
       </div>
 
@@ -122,11 +130,10 @@
   </div>
 </div>
 
-<script src="config.js?v=202612081556"></script>
-<script src="catalog.js?v=202612081556"></script>
-<script src="auth.js?v=202612081556"></script>
-<script src="scorecard.js?v=202612081556"></script>
-<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async></script>
+<script src="config.js?v=202612081648"></script>
+<script src="catalog.js?v=202612081648"></script>
+<script src="auth.js?v=202612081648"></script>
+<script src="scorecard.js?v=202612081648"></script>
 <script>
   if (!requireLogin()) {
     throw new Error("redirecting to login");
@@ -157,28 +164,19 @@
     }
 
     // One shared Agent for the whole library -- which case runs is passed
-    // per-conversation via dynamic-variables, which fills in the
-    // {{case_id}} in the Agent's own system prompt ("CASE_ID: {{case_id}}"),
-    // and server.py reads it back out of that system message.
+    // per-conversation via dynamicVariables, which fills in the {{case_id}}
+    // in the Agent's own system prompt ("CASE_ID: {{case_id}}"), and
+    // server.py reads it back out of that system message.
     //
-    // first_message is passed the same way, filling in the Agent's "First
-    // message" field ({{first_message}}) so ElevenLabs speaks the case's
-    // exact opening line itself via its own TTS -- it does NOT go through
-    // our custom LLM. An empty "First message" field would make the agent
-    // wait silently for the candidate to speak first.
+    // first_message fills in the Agent's "First message" field
+    // ({{first_message}}) so ElevenLabs speaks the case's exact opening line
+    // itself via its own TTS -- it does NOT go through our custom LLM.
     //
-    // The session id is generated client-side, before the call starts, and
-    // threaded through as a dynamic variable so the browser and the server
-    // agree on the transcript file name from the first turn (ElevenLabs' own
-    // conversation id never reaches our custom-LLM endpoint).
+    // The session id is generated client-side, before the call starts, so
+    // the browser and the server agree on the transcript file name from the
+    // first turn (ElevenLabs' own conversation id never reaches our
+    // custom-LLM endpoint).
     const generatedSessionId = crypto.randomUUID().slice(0, 12);
-
-    const widget = document.getElementById("convai-widget");
-    widget.setAttribute("agent-id", CONFIG.agentId);
-    widget.setAttribute(
-      "dynamic-variables",
-      JSON.stringify({ case_id: caseInfo.id, first_message: caseInfo.firstMessage, session_id: generatedSessionId })
-    );
 
     // ---- Scorecard popup ----
     const modal = document.getElementById("scorecard-modal");
@@ -199,7 +197,7 @@
     });
 
     function showLoading() {
-      modalBody.innerHTML = `<h2>Scoring your interview...</h2><p class="hint">This usually takes a few seconds.</p>`;
+      modalBody.innerHTML = `<h2>Scoring your interview...</h2><p class="hint">Your scorecard will start appearing in a few seconds.</p>`;
     }
     function showScorecard(text) {
       modalBody.innerHTML = `<h2>Your scorecard</h2>`;
@@ -307,24 +305,120 @@
       document.getElementById("modal-relogin-btn").addEventListener("click", logout);
     }
 
+    // ---- Scoring ----
+    // /evaluate streams the scorecard as Server-Sent Events (stream: true)
+    // so it fills in line by line while the evaluator writes it. Users past
+    // their limit get a plain JSON 402 with just the score instead.
+    let scoringInFlight = false;
+    let scoreDone = false;
+    let webhookRetryDone = false;
+
+    async function fetchSessionEnded() {
+      try {
+        const res = await fetch(
+          `${CONFIG.backendUrl}/session-status?case_id=${encodeURIComponent(caseId)}&session_id=${encodeURIComponent(generatedSessionId)}`
+        );
+        return res.ok && (await res.json()).ended === true;
+      } catch (err) {
+        return false; // network hiccup -- the caller just tries again
+      }
+    }
+
+    async function waitForWebhook(timeoutMs) {
+      const deadline = Date.now() + timeoutMs;
+      while (Date.now() < deadline) {
+        if (await fetchSessionEnded()) return true;
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+      return false;
+    }
+
+    function showScorecardProgress(text, pending) {
+      const h2 = document.createElement("h2");
+      h2.textContent = "Your scorecard";
+      modalBody.replaceChildren(h2, renderScorecard(text, { pending }));
+    }
+
+    async function readScorecardStream(res) {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let text = "";
+      let finished = false;
+      let failure = null;
+      let frame = 0;
+      const paint = () => { frame = 0; showScorecardProgress(text, true); };
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let cut;
+        while ((cut = buffer.indexOf("\n\n")) !== -1) {
+          const block = buffer.slice(0, cut);
+          buffer = buffer.slice(cut + 2);
+          const dataLine = block.split("\n").find((l) => l.startsWith("data:"));
+          if (!dataLine) continue;
+          let msg;
+          try { msg = JSON.parse(dataLine.slice(5)); } catch (e) { continue; }
+          if (msg.delta) {
+            text += msg.delta;
+            if (!frame) frame = requestAnimationFrame(paint);
+          } else if (msg.done) {
+            finished = true;
+          } else if (msg.error) {
+            failure = msg.error;
+          }
+        }
+      }
+      if (frame) cancelAnimationFrame(frame);
+      if (!finished || failure) {
+        showError(failure || 'The connection dropped while scoring. Click "Get my scorecard" to try again.');
+        return false;
+      }
+      showScorecardProgress(text, false);
+      return true;
+    }
+
     async function runScoring() {
+      if (scoringInFlight || scoreDone) {
+        openModal(); // already scoring, or already scored: don't score twice
+        return;
+      }
+      scoringInFlight = true;
       showLoading();
       openModal();
       try {
         const res = await fetch(`${CONFIG.backendUrl}/evaluate`, {
           method: "POST",
           headers: { "Content-Type": "application/json", ...authHeader() },
-          body: JSON.stringify({ case_id: caseId, session_id: generatedSessionId }),
+          body: JSON.stringify({ case_id: caseId, session_id: generatedSessionId, stream: true }),
         });
         if (res.status === 401) {
           const data = await res.json().catch(() => ({}));
           showAuthError(data.detail);
           return;
         }
+        if (res.ok && (res.headers.get("content-type") || "").includes("text/event-stream")) {
+          scoreDone = await readScorecardStream(res);
+          return;
+        }
         const data = await res.json();
         if (res.status === 402) {
           showUpsell(data.detail);
+          scoreDone = true;
           return;
+        }
+        if (res.status === 404 && callConnected && !webhookRetryDone) {
+          // A real call happened but the live transcript isn't there under
+          // this session id. ElevenLabs' post-call webhook always writes it
+          // under the right id, so wait for that (spinner stays up) and
+          // score once more instead of erroring out.
+          webhookRetryDone = true;
+          if (await waitForWebhook(90000)) {
+            scoringInFlight = false;
+            await runScoring();
+            return;
+          }
         }
         if (res.status === 404) {
           // No transcript is saved until the candidate's first reply reaches
@@ -335,28 +429,160 @@
         }
         if (res.ok) {
           showScorecard(data.scorecard);
+          scoreDone = true;
         } else {
           showError(`Error: ${data.detail || res.status}`);
         }
       } catch (err) {
         showGenericError();
+      } finally {
+        scoringInFlight = false;
       }
     }
 
-    // Manual fallback -- always works, regardless of the auto-trigger below.
-    let autoTriggered = false;
-    document.getElementById("evaluate-btn").addEventListener("click", () => {
-      autoTriggered = true; // stop the poll loop from also firing afterwards
+    // Manual fallback -- also reopens the scorecard if it was closed.
+    document.getElementById("evaluate-btn").addEventListener("click", runScoring);
+
+    // ---- Voice call (ElevenLabs client SDK) ----
+    // Our own Start/End controls on top of @elevenlabs/client (the same SDK
+    // the old <elevenlabs-convai> widget wraps). Unlike the widget, it tells
+    // us the instant the call ends (onDisconnect), so scoring starts right
+    // away instead of waiting on ElevenLabs' post-call webhook, which can
+    // take a minute. Billing is the same: agent minutes either way.
+    const SDK_URL = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.36.1/+esm";
+    let sdkPromise = null;
+    function loadSdk() {
+      if (!sdkPromise) {
+        sdkPromise = import(SDK_URL).catch((err) => { sdkPromise = null; throw err; });
+      }
+      return sdkPromise;
+    }
+    loadSdk().catch(() => {}); // warm it up so Start connects faster
+
+    const startBtn = document.getElementById("call-start");
+    const endBtn = document.getElementById("call-end");
+    const stateEl = document.getElementById("call-state");
+    let conversation = null;
+    let callConnected = false;
+    let callEnded = false;
+    let callStartedAt = 0;
+    let callMode = "speaking"; // the interviewer opens the call
+    let candidateSpoke = false; // only a call the candidate actually answered gets scored
+    let timerId = 0;
+
+    function setCallState(text, isError = false) {
+      stateEl.classList.toggle("is-error", isError);
+      stateEl.textContent = text;
+    }
+    function renderLiveState() {
+      const secs = Math.floor((Date.now() - callStartedAt) / 1000);
+      const clock = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
+      const dot = document.createElement("span");
+      dot.className = "live-dot";
+      stateEl.classList.remove("is-error");
+      stateEl.replaceChildren(dot, `${clock} · ${callMode === "speaking" ? "Interviewer speaking" : "Listening"}`);
+    }
+
+    function handleCallEnded(details) {
+      if (callEnded) return;
+      clearInterval(timerId);
+      conversation = null;
+      endBtn.hidden = true;
+      if (!callConnected) {
+        // Never connected: nothing to score, let them retry.
+        startBtn.hidden = false;
+        startBtn.disabled = false;
+        setCallState("Couldn't connect to the interviewer. Check your connection and try again.", true);
+        return;
+      }
+      callEnded = true;
+      startBtn.textContent = "Start a new interview";
+      startBtn.className = "btn btn-secondary btn-lg";
+      startBtn.hidden = false;
+      startBtn.disabled = false;
+      const dropped = details && details.reason === "error";
+      if (!candidateSpoke) {
+        // Nothing the candidate said to score -- don't spend an evaluator
+        // call (or one of their interviews) on an empty transcript.
+        setCallState(dropped ? "The call disconnected before you answered. Start a new interview to try again." : "The interview ended before you answered, so there's nothing to score.", dropped);
+        return;
+      }
+      setCallState(dropped ? "The call dropped. Scoring what you covered." : "Interview ended.");
       runScoring();
+    }
+
+    startBtn.addEventListener("click", async () => {
+      if (callEnded) {
+        window.location.reload(); // fresh session id for a new interview
+        return;
+      }
+      startBtn.disabled = true;
+      setCallState("Connecting...");
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((t) => t.stop());
+      } catch (err) {
+        startBtn.disabled = false;
+        setCallState("Microphone access is blocked. Allow it in your browser settings and try again.", true);
+        return;
+      }
+      try {
+        const { Conversation } = await loadSdk();
+        conversation = await Conversation.startSession({
+          agentId: CONFIG.agentId,
+          connectionType: "websocket",
+          dynamicVariables: { case_id: caseInfo.id, first_message: caseInfo.firstMessage, session_id: generatedSessionId },
+          onConnect: () => {
+            callConnected = true;
+            callStartedAt = Date.now();
+            startBtn.hidden = true;
+            endBtn.hidden = false;
+            endBtn.disabled = false;
+            renderLiveState();
+            timerId = setInterval(renderLiveState, 1000);
+            pollSessionStatus();
+          },
+          onModeChange: ({ mode }) => {
+            callMode = mode;
+            if (callConnected && !callEnded) renderLiveState();
+          },
+          onMessage: ({ role, source }) => {
+            if (role === "user" || source === "user") candidateSpoke = true;
+          },
+          onDisconnect: handleCallEnded,
+          onError: (message) => console.error("[call]", message),
+        });
+      } catch (err) {
+        console.error("[call] could not start", err);
+        conversation = null;
+        startBtn.disabled = false;
+        setCallState("Couldn't connect to the interviewer. Check your connection and try again.", true);
+      }
     });
 
-    // Auto-trigger: poll the backend for ElevenLabs' post-call webhook
-    // having marked this session ended (agent/server.py /webhooks/elevenlabs
-    // + /session-status). The widget exposes no reliable "call ended" event,
-    // so the server-side webhook is the source of truth. If it never
-    // arrives, the manual button above keeps working.
+    endBtn.addEventListener("click", async () => {
+      endBtn.disabled = true;
+      setCallState("Ending...");
+      try {
+        if (conversation) await conversation.endSession();
+      } finally {
+        handleCallEnded({ reason: "user" }); // no-op if onDisconnect already ran
+      }
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (callConnected && !callEnded) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    // Backup trigger: if onDisconnect somehow never fires (tab asleep,
+    // network drop), ElevenLabs' post-call webhook still marks the session
+    // ended server-side (agent/server.py /webhooks/elevenlabs +
+    // /session-status). Only polls once a call is connected.
     async function pollSessionStatus() {
-      if (autoTriggered) return;
+      if (callEnded || scoreDone) return;
       try {
         const res = await fetch(
           `${CONFIG.backendUrl}/session-status?case_id=${encodeURIComponent(caseId)}&session_id=${encodeURIComponent(generatedSessionId)}`
@@ -364,19 +590,17 @@
         if (res.ok) {
           const data = await res.json();
           if (data.ended) {
-            autoTriggered = true;
-            runScoring();
+            handleCallEnded({ reason: "agent" });
             return;
           }
         }
       } catch (err) {
         // Network hiccup on a background poll -- just try again next tick.
       }
-      setTimeout(pollSessionStatus, 1500);
+      setTimeout(pollSessionStatus, 3000);
     }
-    pollSessionStatus();
   }
 </script>
-<script src="feedback.js?v=202612081556"></script>
+<script src="feedback.js?v=202612081648"></script>
 </body>
 </html>
