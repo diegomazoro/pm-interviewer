@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0A0A0B; --text:#F4F4F5; --muted:#9A9AA3; --accent:#F29A2E; --ink:#1A0E00; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1500px; height:500px; background:var(--bg); overflow:hidden; }
+  .banner { position:relative; width:1500px; height:500px; overflow:hidden; font-family:Geist, sans-serif; }
+  .photo { position:absolute; inset:0; background:url("hero-street.jpg") 72% 12% / cover no-repeat; }
+  .scrim { position:absolute; inset:0; background:
+      linear-gradient(90deg, rgba(10,10,11,.92) 0%, rgba(10,10,11,.78) 38%, rgba(10,10,11,.25) 62%, rgba(10,10,11,.05) 80%),
+      linear-gradient(0deg, rgba(10,10,11,.55) 0%, rgba(10,10,11,0) 35%); }
+  .content { position:absolute; left:120px; top:124px; }
+  .lockup { display:flex; align-items:center; gap:21px; }
+  .mark { width:83px; height:83px; border-radius:22px; background:var(--accent); display:flex; align-items:center; justify-content:center; gap:9px; }
+  .mark i { display:block; width:10px; border-radius:5px; background:var(--ink); }
+  .word { font-weight:600; font-size:83px; line-height:1; letter-spacing:-0.045em; color:var(--accent); }
+  .tag { margin-top:30px; font-weight:600; font-size:38px; line-height:1.15; letter-spacing:-0.03em; color:var(--text); }
+  .meta { margin-top:20px; display:flex; align-items:center; gap:14px; font:500 20px/1 "Geist Mono", monospace; color:var(--muted); letter-spacing:.01em; }
+  .wave { display:flex; align-items:center; gap:3px; height:20px; }
+  .wave i { display:block; width:3px; border-radius:2px; background:var(--accent); }
+</style></head>
+<body><div class="banner">
+  <div class="photo"></div><div class="scrim"></div>
+  <div class="content">
+    <div class="lockup">
+      <div class="mark"><i style="height:24px"></i><i style="height:45px"></i><i style="height:31px"></i></div>
+      <div class="word">Loudcase</div>
+    </div>
+    <div class="tag">Practice your PM interview out loud. Anywhere.</div>
+    <div class="meta"><span class="wave"><i style="height:9px"></i><i style="height:18px"></i><i style="height:13px"></i></span>Live voice interviews for PM roles · loudcase.xyz</div>
+  </div>
+</div></body></html>
