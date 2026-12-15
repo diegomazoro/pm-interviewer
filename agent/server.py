@@ -1078,7 +1078,10 @@ def admin_list_users(_: None = Depends(require_admin)):
     conn = auth._get_conn()
     rows = conn.execute(
         "SELECT id, email, is_premium, interviews_used, created_at, premium_since, "
-        "premium_plan, premium_expires_at FROM users ORDER BY created_at DESC"
+        "premium_plan, premium_expires_at, "
+        "(password_hash = ?) AS signed_up_with_google "
+        "FROM users ORDER BY created_at DESC",
+        (auth.NO_PASSWORD_SENTINEL,),
     ).fetchall()
     conn.close()
     now = int(time.time())
@@ -1088,6 +1091,10 @@ def admin_list_users(_: None = Depends(require_admin)):
         # This raw query bypasses get_billing_status()'s expiry check, so
         # it's reapplied here -- is_premium alone (the raw DB flag) doesn't
         # tell you whether a Pro/Premium plan has actually lapsed.
+        # Accounts created through "Continue with Google" store a sentinel
+        # instead of a password hash; email accounts that later linked
+        # Google keep their hash, so they still count as email sign-ups.
+        u["signup_method"] = "google" if u.pop("signed_up_with_google") else "email"
         u["plan_active"] = bool(u["is_premium"]) and (
             u["premium_expires_at"] is None or u["premium_expires_at"] > now
         )

@@ -43,7 +43,7 @@
     <div class="pricing-table-wrap" style="margin-bottom:40px;">
       <table class="admin-table" id="users-table">
         <thead>
-          <tr><th>Email</th><th>Plan</th><th>Interviews used</th><th>Joined</th></tr>
+          <tr><th>Email</th><th>Signed up with</th><th>Plan</th><th>Interviews used</th><th>Joined</th></tr>
         </thead>
         <tbody id="users-body"></tbody>
       </table>
@@ -110,17 +110,19 @@
   const PLAN_LABELS = { pro: "Pro", premium: "Premium" };
 
   function renderUsers(users) {
-    usersCount.textContent = `${users.length} registered user${users.length === 1 ? "" : "s"}`;
+    const googleCount = users.filter((u) => u.signup_method === "google").length;
+    usersCount.textContent = `${users.length} registered user${users.length === 1 ? "" : "s"} · ${googleCount} with Google, ${users.length - googleCount} with email`;
     usersBody.innerHTML = users.length
       ? users.map((u) => `
           <tr>
             <td style="text-align:left;">${u.email}</td>
+            <td>${u.signup_method === "google" ? "Google" : "Email"}</td>
             <td>${u.plan_active ? (PLAN_LABELS[u.premium_plan] || "Premium") : "Free"}</td>
             <td>${u.interviews_used}</td>
             <td>${fmtDate(u.created_at)}</td>
           </tr>
         `).join("")
-      : `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No users yet.</td></tr>`;
+      : `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No users yet.</td></tr>`;
 
     // plan_active (not the raw is_premium flag) excludes anyone whose Pro
     // or Premium window has already lapsed -- see admin_list_users() in
