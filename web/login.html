@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lc.css?v=202612172135">
+<link rel="stylesheet" href="lc.css?v=202612172256">
 </head>
 <body>
 <div class="auth">
@@ -16,6 +16,7 @@
     <a class="logo" href="index.html"><span class="logo-mark"><i style="height:7px"></i><i style="height:13px"></i><i style="height:9px"></i></span>Loudcase</a>
 
     <div class="auth-form">
+      <p class="eyebrow auth-eyebrow"><span class="live-dot"></span>Live voice interviews for PM roles</p>
       <h1 class="h1">Welcome to Loudcase</h1>
       <p class="muted">Continue with Google to start practicing.</p>
 
@@ -26,7 +27,7 @@
 
       <!-- New accounts are Google-only (agent/server.py /auth/signup). Older
            email + password accounts can still sign in here. -->
-      <button type="button" class="forgot email-toggle" id="email-toggle" hidden>Created your account with email and password? Sign in here</button>
+      <button type="button" class="forgot email-toggle" id="email-toggle" hidden>Created your account with email and password? Sign&nbsp;in&nbsp;here</button>
 
       <form id="auth-form" hidden>
         <div class="divider">Older accounts</div>
@@ -48,6 +49,13 @@
         <p class="error-text" id="error-msg" style="display:none; margin: -6px 0 14px;"></p>
         <button type="submit" class="btn btn-primary btn-block" id="submit-btn">Sign In</button>
       </form>
+
+      <ol class="auth-steps">
+        <li><span class="auth-step-n">01</span><div><b>Pick a case</b><span>72 live cases across 14 companies.</span></div></li>
+        <li><span class="auth-step-n">02</span><div><b>Talk it through out loud</b><span>The interviewer only shares data when you ask.</span></div></li>
+        <li><span class="auth-step-n">03</span><div><b>Get scored when you hang up</b><span>Every dimension backed by what you said.</span></div></li>
+      </ol>
+
     </div>
 
     <p class="auth-foot">Case scenarios are original and fictional; company names reflect the style of real interviews only.</p>
@@ -58,12 +66,12 @@
     <div class="scrim"></div>
     <div class="auth-quote">
       <p>Practice out loud.<br>Get scored instantly.</p>
-      <span><span class="live-dot"></span>Live case interviews for PM roles at top tech companies</span>
+      <span><span class="live-dot"></span>2 free interviews · No credit card required</span>
     </div>
   </div>
 </div>
 
-<script src="config.js?v=202612172135"></script>
+<script src="config.js?v=202612172256"></script>
 <script>
   const form = document.getElementById("auth-form");
   const submitBtn = document.getElementById("submit-btn");

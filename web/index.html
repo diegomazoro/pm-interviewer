@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lc.css?v=202612172135">
+<link rel="stylesheet" href="lc.css?v=202612172256">
 <style>
 /* Hero: full-bleed documentary video */
 .hero { position: relative; min-height: min(86vh, 820px); display: flex; align-items: flex-end; border-bottom: 1px solid var(--border); overflow: hidden; }
@@ -108,6 +108,13 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
 
 /* Scorecard */
 .score-window .window-bar span:last-child { margin-left: auto; }
+.score-window .wb-q::before { content: "· "; }
+@media (max-width: 720px) {
+  /* Company, skill and time on one line; the question below it. */
+  .score-window .window-bar { height: auto; flex-wrap: wrap; row-gap: 6px; padding: 12px 16px; line-height: 1.45; }
+  .score-window .wb-q { order: 3; flex-basis: 100%; color: var(--text); }
+  .score-window .wb-q::before { content: none; }
+}
 .score-body { display: grid; grid-template-columns: 280px 1fr; }
 .score-side { padding: 28px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 18px; }
 .score-total { font: 500 64px/1 var(--mono); letter-spacing: -0.04em; }
@@ -123,7 +130,7 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
 .dim .mono { text-align: right; font-size: 13px; color: var(--text-muted); }
 
 /* Pricing */
-.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 980px; }
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .plan { padding: 28px; display: flex; flex-direction: column; gap: 22px; }
 .plan-premium { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
 .plan-head { display: flex; justify-content: space-between; align-items: center; }
@@ -363,7 +370,7 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
       <p class="eyebrow">How it works</p>
       <h2 class="h2">It feels like a call. Because it is one.</h2>
       <ol class="steps">
-        <li><div><h3 class="h3">Pick a company and a case</h3><p>14 companies, five cases each, one for every core PM skill.</p></div></li>
+        <li><div><h3 class="h3">Pick a company and a case</h3><p>14 companies, with a case for every core PM skill.</p></div></li>
         <li><div><h3 class="h3">Talk it through, out loud</h3><p>A voice interviewer that pushes back with real follow-ups and only shares data when you ask for it.</p></div></li>
         <li><div><h3 class="h3">Get scored when you hang up</h3><p>An instant scorecard, rated against the rubric a real interviewer would use, with evidence from what you said.</p></div></li>
       </ol>
@@ -392,10 +399,10 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
   <div class="container">
     <div class="section-head">
       <div><p class="eyebrow">The scorecard</p><h2 class="h2">Feedback you can act on,<br><span style="white-space:nowrap">not a vibe check.</span></h2></div>
-      <p class="lede">Every interview is graded on 8 dimensions (5 for product sense), each with evidence quoted from what you actually said. Example from the Revolut case.</p>
+      <p class="lede">Every interview is graded on 5 to 8 dimensions, depending on the type of case, each with evidence quoted from what you actually said. Example from the Revolut case.</p>
     </div>
     <div class="window score-window">
-      <div class="window-bar"><span>Revolut · Diagnosis ·</span><span>Why are support tickets and response times spiking?</span><span>18 min</span></div>
+      <div class="window-bar"><span>Revolut · Diagnosis</span><span class="wb-q">Why are support tickets and response times spiking?</span><span>18 min</span></div>
       <div class="score-body">
         <div class="score-side">
           <span class="eyebrow" style="margin:0">Total</span>
@@ -448,7 +455,7 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
           <li>Access to new cases</li>
           <li>History of past scores &amp; feedback</li>
         </ul>
-        <button class="btn btn-primary btn-block get-premium-btn" type="button" data-plan="pro">Get Pro</button>
+        <button class="btn btn-secondary btn-outline btn-block get-premium-btn" type="button" data-plan="pro">Get Pro</button>
         <p class="error-text pricing-error" style="display:none;"></p>
       </div>
       <div class="card plan plan-premium">
@@ -472,7 +479,7 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
   <div class="container faq">
     <div><p class="eyebrow">FAQ</p><h2 class="h2">Questions, answered.</h2></div>
     <div>
-      <details open><summary>Is the AI feedback actually good enough to trust?</summary><p>Each case has its own hand-written rubric, not a generic one: your transcript is graded across 8 structured dimensions (5 for product-sense cases) with evidence cited from what you actually said, the same way a trained case interviewer would grade you.</p></details>
+      <details open><summary>Is the AI feedback actually good enough to trust?</summary><p>Each case has its own hand-written rubric, not a generic one: your transcript is graded across 5 to 8 structured dimensions, depending on the type of case, with evidence cited from what you actually said, the same way a trained case interviewer would grade you.</p></details>
       <details><summary>What companies do the cases model?</summary><p>Cases are modeled on the style and substance of real PM interviews at companies like Figma, Stripe, Notion, Anthropic, Mercado Libre, and more. They're original, fictional scenarios written for practice, not real confidential material.</p></details>
       <details><summary>Do I actually need to talk out loud?</summary><p>Yes. Loudcase is voice-first on purpose. A real case interview is a live, spoken conversation with follow-ups and pushback, which is a different skill from silently outlining an answer on paper.</p></details>
       <details><summary>What happens after my free interviews run out?</summary><p>You get 2 full scored interviews for free, with the same detailed feedback Pro and Premium get. After that, Pro ($79, 1 month) or Premium ($199, 6 months) unlock unlimited interviews and keep the detailed feedback going for however long your plan is active.</p></details>
@@ -498,8 +505,8 @@ section { padding: 112px 0; border-bottom: 1px solid var(--border); }
   </div>
 </footer>
 
-<script src="config.js?v=202612172135"></script>
-<script src="auth.js?v=202612172135"></script>
+<script src="config.js?v=202612172256"></script>
+<script src="auth.js?v=202612172256"></script>
 <script>
   // "Get Pro" / "Get Premium": buying requires an account (payment is tied
   // to it), so logged-out visitors go to login first and come straight
