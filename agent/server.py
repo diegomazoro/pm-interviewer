@@ -55,6 +55,7 @@ import uuid
 from pathlib import Path
 from typing import Optional
 
+import requests
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -172,6 +173,15 @@ class LoginRequest(BaseModel):
 
 @app.post("/auth/signup")
 def signup(req: SignupRequest):
+    # New accounts are created only through "Continue with Google"
+    # (/auth/google), which gives us a verified email and makes mass-created
+    # throwaway accounts much harder. Existing email+password accounts can
+    # still log in via /auth/login and reset their password.
+    if os.environ.get("ALLOW_PASSWORD_SIGNUP") != "1":
+        raise HTTPException(
+            status_code=403,
+            detail="New accounts are created with Google. Use \"Continue with Google\" to sign up.",
+        )
     try:
         user = auth.create_user(req.email, req.password)
     except auth.AuthError as exc:
@@ -955,6 +965,88 @@ async def elevenlabs_webhook(request: Request, elevenlabs_signature: Optional[st
     logger.info("elevenlabs webhook: marked %s ended (%d transcript turns)", session_path.name, len(transcript))
 
     return {"received": True}
+
+
+# ---- Starting a voice call ----
+# The ElevenLabs Agent is meant to run in private mode ("Enable
+# authentication" in the Agent's Security settings): it then refuses calls
+# opened with just the public agent id, and only accepts a short-lived
+# signed URL that this server requests with our ElevenLabs API key. That
+# makes this endpoint the only way to open an interview -- so it's where
+# login, the free-interview limit and fair-use caps are enforced, instead
+# of trusting the browser to check them.
+ELEVENLABS_AGENT_ID = os.environ.get("ELEVENLABS_AGENT_ID", "agent_6301kyvwxka2fmnbzcszcve9rdey")
+ELEVENLABS_SIGNED_URL_ENDPOINT = "https://api.elevenlabs.io/v1/convai/conversation/get-signed-url"
+
+
+class CallStartRequest(BaseModel):
+    case_id: str
+
+
+def get_elevenlabs_signed_url() -> Optional[str]:
+    """A one-time WebSocket URL for a private Agent, or None when no
+    ELEVENLABS_API_KEY is configured (the browser then falls back to the
+    public agent id, which only works while the Agent is still public)."""
+    api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+    if not api_key:
+        logger.warning("calls/start: ELEVENLABS_API_KEY is not set -- the Agent must still be public for calls to work.")
+        return None
+    try:
+        resp = requests.get(
+            ELEVENLABS_SIGNED_URL_ENDPOINT,
+            params={"agent_id": ELEVENLABS_AGENT_ID},
+            headers={"xi-api-key": api_key},
+            timeout=10,
+        )
+    except requests.RequestException as exc:
+        logger.error("calls/start: couldn't reach ElevenLabs: %s", exc)
+        raise HTTPException(status_code=502, detail="Couldn't reach the voice service. Please try again in a moment.")
+    if resp.status_code != 200:
+        logger.error("calls/start: ElevenLabs signed URL failed (%s): %s", resp.status_code, resp.text[:500])
+        raise HTTPException(status_code=502, detail="Couldn't start the voice call. Please try again in a moment.")
+    signed_url = (resp.json() or {}).get("signed_url")
+    if not signed_url:
+        logger.error("calls/start: ElevenLabs response had no signed_url: %s", resp.text[:500])
+        raise HTTPException(status_code=502, detail="Couldn't start the voice call. Please try again in a moment.")
+    return signed_url
+
+
+@app.post("/calls/start")
+def start_call(req: CallStartRequest, user: dict = Depends(require_user)):
+    case_path_for(req.case_id)  # 404 on an unknown case
+    try:
+        status = auth.get_billing_status(user["id"])
+    except auth.AuthError:
+        # Token is valid but the account is gone -- treat as logged out.
+        raise HTTPException(status_code=401, detail="Your session expired -- please log in again.")
+
+    if status["is_premium"]:
+        if status["interviews_used"] >= auth.PREMIUM_INTERVIEW_LIMIT:
+            raise HTTPException(
+                status_code=429,
+                detail=f"You've reached our fair-use limit of {auth.PREMIUM_INTERVIEW_LIMIT} scored interviews. "
+                       "If you need more, reach out to us at diegomazorosete@gmail.com.",
+            )
+        if auth.count_call_starts(user["id"], since=int(time.time()) - 86400) >= auth.PAID_DAILY_CALL_START_LIMIT:
+            raise HTTPException(
+                status_code=429,
+                detail="You've started a lot of interviews today. Take a break and try again tomorrow.",
+            )
+    elif (
+        status["interviews_used"] >= auth.FREE_INTERVIEW_LIMIT
+        or auth.count_call_starts(user["id"]) >= auth.FREE_CALL_START_LIMIT
+    ):
+        # Same shape the page already handles: show the Pro/Premium upsell.
+        raise HTTPException(
+            status_code=402,
+            detail={"code": "free_limit_reached", "free_limit": auth.FREE_INTERVIEW_LIMIT},
+        )
+
+    signed_url = get_elevenlabs_signed_url()
+    session_id = uuid.uuid4().hex[:12]
+    auth.record_call_start(user["id"], req.case_id, session_id)
+    logger.info("calls/start: user=%s case=%s sid=%s private=%s", user["id"], req.case_id, session_id, bool(signed_url))
+    return {"session_id": session_id, "signed_url": signed_url}
 
 
 @app.get("/session-status")

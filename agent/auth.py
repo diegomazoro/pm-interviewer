@@ -74,6 +74,14 @@ PREMIUM_INTERVIEW_LIMIT = 50
 
 RESET_TOKEN_TTL_SECONDS = 60 * 60  # 1 hour
 
+# Voice minutes are spent when a call STARTS, but interviews_used only goes
+# up when one is scored -- so without a separate cap, a free user could
+# start (and abandon) calls forever. Free accounts get a few retries on top
+# of their scored interviews (dropped calls, mic trouble, a false start);
+# paid accounts get a generous daily cap as a fair-use backstop.
+FREE_CALL_START_LIMIT = 6
+PAID_DAILY_CALL_START_LIMIT = 20
+
 
 def init_db() -> None:
     conn = sqlite3.connect(DB_PATH)
@@ -118,6 +126,22 @@ def init_db() -> None:
         # enough to know if someone has active access; see
         # get_billing_status(), which is the one place that decides that.
         conn.execute("ALTER TABLE users ADD COLUMN premium_expires_at INTEGER")
+
+    # One row per voice call started through POST /calls/start -- the
+    # server-side record that enforces the limits above (the browser can't
+    # be trusted to enforce them).
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS call_starts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            case_id TEXT NOT NULL,
+            session_id TEXT NOT NULL,
+            started_at INTEGER NOT NULL
+        )
+        """
+    )
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_call_starts_user ON call_starts (user_id, started_at)")
 
     # One row per scored interview (i.e. one row per successful /evaluate
     # call), regardless of plan -- this is both the free-tier usage counter
@@ -377,6 +401,25 @@ def get_billing_status(user_id: int) -> dict:
         "interviews_used": row["interviews_used"],
         "free_limit": FREE_INTERVIEW_LIMIT,
     }
+
+
+def count_call_starts(user_id: int, since: int = 0) -> int:
+    conn = _get_conn()
+    row = conn.execute(
+        "SELECT COUNT(*) FROM call_starts WHERE user_id = ? AND started_at >= ?", (user_id, since)
+    ).fetchone()
+    conn.close()
+    return row[0]
+
+
+def record_call_start(user_id: int, case_id: str, session_id: str) -> None:
+    conn = _get_conn()
+    conn.execute(
+        "INSERT INTO call_starts (user_id, case_id, session_id, started_at) VALUES (?, ?, ?, ?)",
+        (user_id, case_id, session_id, int(time.time())),
+    )
+    conn.commit()
+    conn.close()
 
 
 def set_premium(user_id: int, plan: str, duration_days: int) -> None:

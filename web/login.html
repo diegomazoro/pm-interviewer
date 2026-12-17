@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lc.css?v=202612172107">
+<link rel="stylesheet" href="lc.css?v=202612172135">
 </head>
 <body>
 <div class="auth">
@@ -17,20 +17,19 @@
 
     <div class="auth-form">
       <h1 class="h1">Welcome to Loudcase</h1>
-      <p class="muted">Sign in or create an account to start practicing.</p>
-
-      <div class="tabs">
-        <button type="button" class="active" id="tab-signin">Sign in</button>
-        <button type="button" id="tab-signup">Create account</button>
-      </div>
+      <p class="muted">Continue with Google to start practicing.</p>
 
       <div id="google-signin" style="display:none;">
         <div id="google-signin-btn" class="google-btn"></div>
         <p class="error-text" id="google-error-msg" style="display:none;"></p>
-        <div class="divider">or</div>
       </div>
 
-      <form id="auth-form">
+      <!-- New accounts are Google-only (agent/server.py /auth/signup). Older
+           email + password accounts can still sign in here. -->
+      <button type="button" class="forgot email-toggle" id="email-toggle" hidden>Created your account with email and password? Sign in here</button>
+
+      <form id="auth-form" hidden>
+        <div class="divider">Older accounts</div>
         <div class="field">
           <label for="email">Email</label>
           <input class="input" type="email" id="email" placeholder="you@company.com" required autocomplete="email">
@@ -64,17 +63,14 @@
   </div>
 </div>
 
-<script src="config.js?v=202612172107"></script>
+<script src="config.js?v=202612172135"></script>
 <script>
-  const tabSignin = document.getElementById("tab-signin");
-  const tabSignup = document.getElementById("tab-signup");
   const form = document.getElementById("auth-form");
   const submitBtn = document.getElementById("submit-btn");
   const passwordHint = document.getElementById("password-hint");
   const forgotPasswordHint = document.getElementById("forgot-password-hint");
   const passwordField = document.getElementById("password");
   const errorMsg = document.getElementById("error-msg");
-  let mode = "signin";
 
   // Sent here by sessionExpired() (auth.js) after the server rejected a
   // stored login -- say why instead of a bare login form.
@@ -83,19 +79,13 @@
       "Your session expired. Log in again to continue where you left off.";
   }
 
-  function setMode(next) {
-    mode = next;
-    tabSignin.classList.toggle("active", mode === "signin");
-    tabSignup.classList.toggle("active", mode === "signup");
-    submitBtn.textContent = mode === "signin" ? "Sign In" : "Create Account";
-    passwordHint.style.display = mode === "signup" ? "block" : "none";
-    forgotPasswordHint.style.display = mode === "signin" ? "flex" : "none";
-    passwordField.setAttribute("autocomplete", mode === "signin" ? "current-password" : "new-password");
-    errorMsg.style.display = "none";
+  const emailToggle = document.getElementById("email-toggle");
+  function showEmailForm() {
+    form.hidden = false;
+    emailToggle.hidden = true;
+    document.getElementById("email").focus();
   }
-  tabSignin.addEventListener("click", () => setMode("signin"));
-  tabSignup.addEventListener("click", () => setMode("signup"));
-  setMode(new URLSearchParams(window.location.search).get("tab") === "signup" ? "signup" : "signin");
+  emailToggle.addEventListener("click", showEmailForm);
 
   document.getElementById("toggle-password").addEventListener("click", () => {
     passwordField.type = passwordField.type === "password" ? "text" : "password";
@@ -106,7 +96,7 @@
     const email = document.getElementById("email").value;
     const password = passwordField.value;
     errorMsg.style.display = "none";
-    const endpoint = mode === "signin" ? "/auth/login" : "/auth/signup";
+    const endpoint = "/auth/login";
 
     try {
       const res = await fetch(`${CONFIG.backendUrl}${endpoint}`, {
@@ -165,13 +155,13 @@
   }
 
   async function initGoogleSignIn() {
-    if (!CONFIG.googleClientId) return;
+    if (!CONFIG.googleClientId) return false;
     try {
       const res = await fetch(`${CONFIG.backendUrl}/auth/config`);
       const cfg = await res.json();
-      if (!cfg.google_enabled) return;
+      if (!cfg.google_enabled) return false;
     } catch (_) {
-      return;
+      return false;
     }
     const script = document.createElement("script");
     script.src = "https://accounts.google.com/gsi/client";
@@ -192,9 +182,23 @@
         width: Math.min(btn.clientWidth || 360, 360),
       });
     };
+    script.onerror = () => {
+      googleBox.style.display = "block";
+      googleError.textContent = "Google sign-in couldn't load. Turn off any content blocker for this site and refresh.";
+      googleError.style.display = "block";
+    };
     document.head.appendChild(script);
+    return true;
   }
-  initGoogleSignIn();
+  // Google is the way in; the email form is only for older password
+  // accounts (or the fallback if Google sign-in isn't configured at all).
+  initGoogleSignIn().then((googleAvailable) => {
+    if (googleAvailable) emailToggle.hidden = false;
+    else {
+      document.querySelector(".auth-form p.muted").textContent = "Sign in to start practicing.";
+      showEmailForm();
+    }
+  });
 </script>
 </body>
 </html>

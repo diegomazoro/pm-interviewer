@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lc.css?v=202612172107">
+<link rel="stylesheet" href="lc.css?v=202612172135">
 <style>
 .page { padding-top: 32px; padding-bottom: 80px; }
 .back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
@@ -136,10 +136,10 @@
   </div>
 </div>
 
-<script src="config.js?v=202612172107"></script>
-<script src="catalog.js?v=202612172107"></script>
-<script src="auth.js?v=202612172107"></script>
-<script src="scorecard.js?v=202612172107"></script>
+<script src="config.js?v=202612172135"></script>
+<script src="catalog.js?v=202612172135"></script>
+<script src="auth.js?v=202612172135"></script>
+<script src="scorecard.js?v=202612172135"></script>
 <script>
   if (!requireLogin()) {
     throw new Error("redirecting to login");
@@ -178,11 +178,11 @@
     // ({{first_message}}) so ElevenLabs speaks the case's exact opening line
     // itself via its own TTS -- it does NOT go through our custom LLM.
     //
-    // The session id is generated client-side, before the call starts, so
-    // the browser and the server agree on the transcript file name from the
-    // first turn (ElevenLabs' own conversation id never reaches our
-    // custom-LLM endpoint).
-    const generatedSessionId = crypto.randomUUID().slice(0, 12);
+    // The session id comes from the server (POST /calls/start) before the
+    // call opens, so the browser and the server agree on the transcript
+    // file name from the first turn (ElevenLabs' own conversation id never
+    // reaches our custom-LLM endpoint). Null until a call is started.
+    let generatedSessionId = null;
 
     // ---- Scorecard popup ----
     const modal = document.getElementById("scorecard-modal");
@@ -299,30 +299,40 @@
       }
     }
 
-    // Free users get FREE_INTERVIEW_LIMIT interviews (agent/auth.py); after
-    // that, Start shows the upsell instead of opening a call. Fails open on
-    // a network error so a paying user is never locked out by a blip --
-    // /evaluate still enforces the limit on the scoring side.
-    async function canStartInterview() {
+    // Asks the server for permission to open a call. POST /calls/start is
+    // where login, the free-interview limit and fair-use caps are enforced
+    // (agent/server.py), and it returns the session id plus a one-time
+    // signed URL for the private ElevenLabs Agent. Returns
+    // { session_id, signed_url } or null (with the reason already shown).
+    async function requestCallStart() {
+      let res;
       try {
-        const res = await fetch(`${CONFIG.backendUrl}/billing/status`, { headers: authHeader() });
-        if (res.status === 401 || res.status === 404) {
-          // Login no longer valid (expired, or the server's signing key
-          // changed): send them to log in and straight back to this case,
-          // instead of a confusing "Couldn't fetch your scorecard" popup.
-          sessionExpired();
-          return false;
-        }
-        if (!res.ok) return true;
-        const status = await res.json();
-        if (!status.is_premium && status.interviews_used >= status.free_limit) {
-          showLimitReached(status.free_limit);
-          return false;
-        }
+        res = await fetch(`${CONFIG.backendUrl}/calls/start`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeader() },
+          body: JSON.stringify({ case_id: caseId }),
+        });
       } catch (err) {
-        // fail open
+        setCallState("Couldn't reach Loudcase. Check your connection and try again.", true);
+        return null;
       }
-      return true;
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        // Login no longer valid (expired, or the server's signing key
+        // changed): send them to log in and straight back to this case.
+        sessionExpired();
+        return null;
+      }
+      if (res.status === 402) {
+        showLimitReached((data.detail && data.detail.free_limit) || 2);
+        setCallState("Uses your microphone. Find a quiet spot.");
+        return null;
+      }
+      if (!res.ok || !data.session_id) {
+        setCallState(typeof data.detail === "string" ? data.detail : "Couldn't start the interview. Please try again.", true);
+        return null;
+      }
+      return data;
     }
     function showError(message) {
       modalBody.innerHTML = `<h2>Something went wrong</h2>`;
@@ -434,6 +444,11 @@
     }
 
     async function runScoring() {
+      if (!generatedSessionId) {
+        showError("Start the interview first. Your scorecard appears here after you end the call.");
+        openModal();
+        return;
+      }
       if (scoringInFlight || scoreDone) {
         openModal(); // already scoring, or already scored: don't score twice
         return;
@@ -571,13 +586,8 @@
         return;
       }
       startBtn.disabled = true;
-      setCallState("Checking your plan...");
-      if (!(await canStartInterview())) {
-        startBtn.disabled = false;
-        setCallState("Uses your microphone. Find a quiet spot.");
-        return;
-      }
       setCallState("Connecting...");
+      // Microphone first, so a blocked mic doesn't use up a call start.
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         stream.getTracks().forEach((t) => t.stop());
@@ -586,10 +596,20 @@
         setCallState("Microphone access is blocked. Allow it in your browser settings and try again.", true);
         return;
       }
+      const call = await requestCallStart();
+      if (!call) {
+        startBtn.disabled = false;
+        return;
+      }
+      generatedSessionId = call.session_id;
       try {
         const { Conversation } = await loadSdk();
+        // Private Agent: the one-time signed URL from /calls/start. The
+        // public agent id is only a fallback while ELEVENLABS_API_KEY isn't
+        // configured on the server yet.
+        const target = call.signed_url ? { signedUrl: call.signed_url } : { agentId: CONFIG.agentId };
         conversation = await Conversation.startSession({
-          agentId: CONFIG.agentId,
+          ...target,
           connectionType: "websocket",
           dynamicVariables: { case_id: caseInfo.id, first_message: caseInfo.firstMessage, session_id: generatedSessionId },
           onConnect: () => {
@@ -661,6 +681,6 @@
     }
   }
 </script>
-<script src="feedback.js?v=202612172107"></script>
+<script src="feedback.js?v=202612172135"></script>
 </body>
 </html>
