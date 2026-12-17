@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lc.css?v=202612082202">
+<link rel="stylesheet" href="lc.css?v=202612172107">
 <style>
 .page { padding-top: 32px; padding-bottom: 80px; }
 .back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
@@ -136,10 +136,10 @@
   </div>
 </div>
 
-<script src="config.js?v=202612082202"></script>
-<script src="catalog.js?v=202612082202"></script>
-<script src="auth.js?v=202612082202"></script>
-<script src="scorecard.js?v=202612082202"></script>
+<script src="config.js?v=202612172107"></script>
+<script src="catalog.js?v=202612172107"></script>
+<script src="auth.js?v=202612172107"></script>
+<script src="scorecard.js?v=202612172107"></script>
 <script>
   if (!requireLogin()) {
     throw new Error("redirecting to login");
@@ -306,9 +306,11 @@
     async function canStartInterview() {
       try {
         const res = await fetch(`${CONFIG.backendUrl}/billing/status`, { headers: authHeader() });
-        if (res.status === 401) {
-          showAuthError((await res.json().catch(() => ({}))).detail);
-          openModal();
+        if (res.status === 401 || res.status === 404) {
+          // Login no longer valid (expired, or the server's signing key
+          // changed): send them to log in and straight back to this case,
+          // instead of a confusing "Couldn't fetch your scorecard" popup.
+          sessionExpired();
           return false;
         }
         if (!res.ok) return true;
@@ -659,6 +661,6 @@
     }
   }
 </script>
-<script src="feedback.js?v=202612082202"></script>
+<script src="feedback.js?v=202612172107"></script>
 </body>
 </html>

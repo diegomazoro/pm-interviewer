@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lc.css?v=202612082202">
+<link rel="stylesheet" href="lc.css?v=202612172107">
 </head>
 <body>
 <div class="auth">
@@ -64,7 +64,7 @@
   </div>
 </div>
 
-<script src="config.js?v=202612082202"></script>
+<script src="config.js?v=202612172107"></script>
 <script>
   const tabSignin = document.getElementById("tab-signin");
   const tabSignup = document.getElementById("tab-signup");
@@ -75,6 +75,13 @@
   const passwordField = document.getElementById("password");
   const errorMsg = document.getElementById("error-msg");
   let mode = "signin";
+
+  // Sent here by sessionExpired() (auth.js) after the server rejected a
+  // stored login -- say why instead of a bare login form.
+  if (new URLSearchParams(window.location.search).get("expired") === "1") {
+    document.querySelector(".auth-form p.muted").textContent =
+      "Your session expired. Log in again to continue where you left off.";
+  }
 
   function setMode(next) {
     mode = next;
@@ -123,8 +130,10 @@
   function finishLogin(data) {
     localStorage.setItem("loudcase_token", data.token);
     localStorage.setItem("loudcase_email", data.email);
-    const next = new URLSearchParams(window.location.search).get("next");
-    window.location.href = next || "practice.html";
+    // Only same-site relative pages (e.g. "session.html?case=..."), never
+    // another site: ?next= comes from the URL, so anyone could set it.
+    const next = new URLSearchParams(window.location.search).get("next") || "";
+    window.location.href = /^[a-z0-9-]+\.html(\?[^\s]*)?$/i.test(next) ? next : "practice.html";
   }
 
   // ---- Google sign-in ----

@@ -3,10 +3,47 @@
 // Used by practice.html and session.html to gate access, and by session.html
 // to attach the token to the /evaluate call.
 
+// The page to come back to after logging in (path + query, same site only).
+function currentPagePath() {
+  return window.location.pathname.split("/").pop() + window.location.search;
+}
+
+// Sends the user to log in and brings them back to this exact page after.
+// `expired` makes the login page say why they're there.
+function redirectToLogin(expired) {
+  const params = new URLSearchParams({ next: currentPagePath() });
+  if (expired) params.set("expired", "1");
+  window.location.href = `login.html?${params}`;
+}
+
+// Clears a token the server rejected (expired, or signed with a key the
+// server no longer uses) and asks the user to log in again.
+function sessionExpired() {
+  localStorage.removeItem("loudcase_token");
+  localStorage.removeItem("loudcase_email");
+  localStorage.removeItem("loudcase_premium_email");
+  redirectToLogin(true);
+}
+
+// True if the stored JWT's own expiry has passed. Only a client-side
+// shortcut: the server still decides whether a token is valid.
+function tokenLooksExpired(token) {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return typeof payload.exp === "number" && payload.exp * 1000 < Date.now();
+  } catch (err) {
+    return false;
+  }
+}
+
 function requireLogin() {
   const token = localStorage.getItem("loudcase_token");
   if (!token) {
-    window.location.href = "login.html";
+    redirectToLogin(false);
+    return null;
+  }
+  if (tokenLooksExpired(token)) {
+    sessionExpired();
     return null;
   }
   return token;
@@ -113,7 +150,16 @@ function wirePremiumBadge(emailEl) {
 
   if (typeof CONFIG === "undefined") return;
   fetch(`${CONFIG.backendUrl}/billing/status`, { headers: authHeader() })
-    .then((res) => (res.ok ? res.json() : null))
+    .then((res) => {
+      // 401: the server rejected the stored login. 404: the account it
+      // points to doesn't exist. Either way, log in again now, on page
+      // load, rather than at the next action (e.g. Start interview).
+      if (res.status === 401 || res.status === 404) {
+        sessionExpired();
+        return null;
+      }
+      return res.ok ? res.json() : null;
+    })
     .then((data) => {
       if (data) show(data.is_premium ? data.plan : null);
     })
